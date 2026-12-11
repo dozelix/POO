@@ -1,6 +1,63 @@
+import logging
+
 import requests
 from io import BytesIO
 from PIL import Image, ImageTk
+
+logger = logging.getLogger(__name__)
+
+CORRECCIONES_PAISES = {
+    "EE.UU.": "USA",
+    "EAU": "United Arab Emirates",
+    "Reino Unido": "United Kingdom",
+    "Corea del Sur": "South Korea",
+    "Rusia": "Russia",
+    "Holanda": "Netherlands",
+    "Países Bajos": "Netherlands",
+    "México": "Mexico",
+    "Perú": "Peru",
+    "Japón": "Japan",
+    "Francia": "France",
+    "Italia": "Italy",
+    "España": "Spain",
+    "Alemania": "Germany",
+    "Brasil": "Brazil",
+    "Egipto": "Egypt",
+    "Tailandia": "Thailand",
+    "Turquía": "Turkey",
+    "Grecia": "Greece",
+    "República Checa": "Czech Republic",
+    "Singapur": "Singapore",
+    "Austria": "Austria",
+    "Portugal": "Portugal",
+    "Irlanda": "Ireland",
+    "Escocia": "United Kingdom", # Escocia es parte de UK en esta API
+    "China": "China",
+    "Vietnam": "Vietnam",
+    "Camboya": "Cambodia",
+    "Indonesia": "Indonesia",
+    "Marruecos": "Morocco",
+    "Sudáfrica": "South Africa",
+    "Tanzania": "Tanzania",
+    "Zambia/Zimbabue": "Zimbabwe", # Elegimos uno de los dos para que la API responda
+    "Islandia": "Iceland",
+    "Canadá": "Canada",
+    "Panamá": "Panama",
+    "Nueva Zelanda": "New Zealand",
+    "Hungría": "Hungary",
+    "Polonia": "Poland",
+    "Suiza": "Switzerland",
+    "Dinamarca": "Denmark",
+    "Suecia": "Sweden",
+    "Noruega": "Norway",
+    "Finlandia": "Finland",
+    "República Dominicana": "Dominican Republic",
+    "Kenia": "Kenya",
+    "Bélgica": "Belgium",
+    "Croacia": "Croatia",
+    "Jordania": "Jordan"
+}
+
 
 class PaisService:
     def __init__(self):
@@ -11,65 +68,18 @@ class PaisService:
             'User-Agent': 'AgenciaViajesPrototipo/1.0'
         }
 
+    @staticmethod
+    def nombre_para_busqueda(nombre_pais):
+        """Traduce el nombre en espanol al termino que entiende la API."""
+        return CORRECCIONES_PAISES.get(nombre_pais, nombre_pais)
+
     def obtener_info_pais(self, nombre_pais):
         """
         Busca información detallada de un país.
         Retorna: (Exito, Texto_Info, Imagen_Bandera_Tk)
         """
-        # Mapeo para corregir nombres que la API podría no entender en español abreviado
-        correcciones = {
-            "EE.UU.": "USA",
-            "EAU": "United Arab Emirates",
-            "Reino Unido": "United Kingdom",
-            "Corea del Sur": "South Korea",
-            "Rusia": "Russia",
-            "Holanda": "Netherlands",
-            "Países Bajos": "Netherlands",
-            "México": "Mexico",
-            "Perú": "Peru",
-            "Japón": "Japan",
-            "Francia": "France",
-            "Italia": "Italy",
-            "España": "Spain",
-            "Alemania": "Germany",
-            "Brasil": "Brazil",
-            "Egipto": "Egypt",
-            "Tailandia": "Thailand",
-            "Turquía": "Turkey",
-            "Grecia": "Greece",
-            "República Checa": "Czech Republic",
-            "Singapur": "Singapore",
-            "Austria": "Austria",
-            "Portugal": "Portugal",
-            "Irlanda": "Ireland",
-            "Escocia": "United Kingdom", # Escocia es parte de UK en esta API
-            "China": "China",
-            "Vietnam": "Vietnam",
-            "Camboya": "Cambodia",
-            "Indonesia": "Indonesia",
-            "Marruecos": "Morocco",
-            "Sudáfrica": "South Africa",
-            "Tanzania": "Tanzania",
-            "Zambia/Zimbabue": "Zimbabwe", # Elegimos uno de los dos para que la API responda
-            "Islandia": "Iceland",
-            "Canadá": "Canada",
-            "Panamá": "Panama",
-            "Nueva Zelanda": "New Zealand",
-            "Hungría": "Hungary",
-            "Polonia": "Poland",
-            "Suiza": "Switzerland",
-            "Dinamarca": "Denmark",
-            "Suecia": "Sweden",
-            "Noruega": "Norway",
-            "Finlandia": "Finland",
-            "República Dominicana": "Dominican Republic",
-            "Kenia": "Kenya",
-            "Bélgica": "Belgium",
-            "Croacia": "Croatia",
-            "Jordania": "Jordan"
-        }
-        
-        busqueda = correcciones.get(nombre_pais, nombre_pais)
+        # Correcciones ES->EN para nombres que la API no entiende en espanol abreviado
+        busqueda = self.nombre_para_busqueda(nombre_pais)
 
         try:
             # fullText=false para permitir búsquedas parciales si es necesario
@@ -124,8 +134,8 @@ class PaisService:
                 )
                 return True, info, bandera_tk
             else:
-                print(f"Error API Países: {response.status_code} para {busqueda}")
+                logger.error("Error API Paises: %s para %s", response.status_code, busqueda)
                 return False, "Información no disponible.", None
         except Exception as e:
-            print(f"Excepción API Países: {e}")
+            logger.exception("Excepcion API Paises")
             return False, "Error de conexión.", None

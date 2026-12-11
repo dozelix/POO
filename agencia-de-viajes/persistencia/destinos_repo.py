@@ -1,39 +1,40 @@
-from database import crear_conexion
-from modelos.destino import Destino
+import logging
+
 import mysql.connector
 
-class DestinosRepository:
+from modelos.destino import Destino
+from persistencia.base import BaseRepository
+
+logger = logging.getLogger(__name__)
+
+
+class DestinosRepository(BaseRepository):
     def obtener_todos(self):
         """Obtiene todos los destinos de la base de datos."""
-        conn = crear_conexion()
-        if not conn: return []
-        
-        cursor = conn.cursor()
-        try:
-            cursor.execute("SELECT id, nombre, descripcion, actividades, costo FROM destinos")
-            rows = cursor.fetchall()
-            return [Destino(*row) for row in rows]
-        except mysql.connector.Error as e:
-            print(f"Error al obtener destinos: {e}")
-            return []
-        finally:
-            cursor.close()
-            conn.close()
+        with self._db() as (conn, cursor):
+            if conn is None:
+                return []
+            try:
+                cursor.execute(
+                    "SELECT id, nombre, descripcion, actividades, costo FROM destinos"
+                )
+                return [Destino(*row) for row in cursor.fetchall()]
+            except mysql.connector.Error as e:
+                logger.error("Error al obtener destinos: %s", e)
+                return []
 
     def buscar_por_nombre(self, query):
         """Busca destinos cuyo nombre coincida parcialmente con la query."""
-        conn = crear_conexion()
-        if not conn: return []
-        
-        cursor = conn.cursor()
-        try:
-            sql = "SELECT id, nombre, descripcion, actividades, costo FROM destinos WHERE nombre LIKE %s"
-            cursor.execute(sql, (f"%{query}%",))
-            rows = cursor.fetchall()
-            return [Destino(*row) for row in rows]
-        except mysql.connector.Error as e:
-            print(f"Error al buscar destinos: {e}")
-            return []
-        finally:
-            cursor.close()
-            conn.close()
+        with self._db() as (conn, cursor):
+            if conn is None:
+                return []
+            try:
+                cursor.execute(
+                    "SELECT id, nombre, descripcion, actividades, costo "
+                    "FROM destinos WHERE nombre LIKE %s",
+                    (f"%{query}%",),
+                )
+                return [Destino(*row) for row in cursor.fetchall()]
+            except mysql.connector.Error as e:
+                logger.error("Error al buscar destinos: %s", e)
+                return []

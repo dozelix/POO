@@ -1,7 +1,13 @@
 import json
+import logging
 import os
+import re
+from contextlib import contextmanager
+
 import mysql.connector
 from mysql.connector import Error
+
+logger = logging.getLogger(__name__)
 
 def _load_db_config():
     """Lee el archivo 'config.json' para encontrar los datos de acceso a la base de datos (usuario, contraseña, etc.)."""
@@ -12,7 +18,7 @@ def _load_db_config():
             config = json.load(f)
             return config.get('MYSQL_CONFIG')
     except (FileNotFoundError, json.JSONDecodeError) as e:
-        print(f"Error: No se pudo leer el archivo 'config.json' con los datos de la base de datos: {e}")
+        logger.error("No se pudo leer config.json: %s", e)
         return None
 
 def crear_conexion():
@@ -28,8 +34,30 @@ def crear_conexion():
             # Comentamos esto para que no nos llene la consola de mensajes cada vez que nos conectamos.
             return conexion
     except Error as e:
-        print(f"Error al conectar a MySQL: {e}")
+        logger.error("Error al conectar a MySQL: %s", e)
         return None
+
+@contextmanager
+def conexion_db(dictionary=False):
+    """Yield (conn, cursor): commitea al salir bien y siempre cierra.
+
+    Si no hay conexion, yield (None, None) para que el llamador use su
+    retorno por defecto. La usan los repositorios (via BaseRepository).
+    """
+    conn = crear_conexion()
+    if conn is None:
+        yield None, None
+        return
+    cursor = conn.cursor(dictionary=True) if dictionary else conn.cursor()
+    try:
+        yield conn, cursor
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
 
 def crear_tablas_iniciales(conexion):
     """
@@ -50,7 +78,7 @@ def crear_tablas_iniciales(conexion):
             fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
         )
         """)
-        print("Tabla 'usuarios' creada o ya existente.")
+        logger.info("Tabla 'usuarios' creada o ya existente.")
 
         # La 'estantería' para guardar todos los lugares a los que se puede viajar.
         cursor.execute("""
@@ -62,7 +90,7 @@ def crear_tablas_iniciales(conexion):
             costo INT NOT NULL
         )
         """)
-        print("Tabla 'destinos' creada o ya existente.")
+        logger.info("Tabla 'destinos' creada o ya existente.")
 
         # Aquí guardamos los paquetes, que son como combos de varios destinos.
         cursor.execute("""
@@ -76,7 +104,7 @@ def crear_tablas_iniciales(conexion):
             descripcion TEXT
         )
         """)
-        print("Tabla 'paquetes' creada o ya existente.")
+        logger.info("Tabla 'paquetes' creada o ya existente.")
 
         # Esta es una tabla 'puente'. Sirve para saber qué destinos exactos van dentro de cada paquete.
         cursor.execute("""
@@ -88,7 +116,7 @@ def crear_tablas_iniciales(conexion):
             FOREIGN KEY (destino_id) REFERENCES destinos(id) ON DELETE CASCADE
         )
         """)
-        print("Tabla 'paquete_destinos' creada o ya existente.")
+        logger.info("Tabla 'paquete_destinos' creada o ya existente.")
 
         # Y aquí apuntamos quién ha reservado qué, ya sea un destino suelto o un paquete completo.
         cursor.execute("""
@@ -105,11 +133,11 @@ def crear_tablas_iniciales(conexion):
             FOREIGN KEY (paquete_id) REFERENCES paquetes(id) ON DELETE CASCADE
         )
         """)
-        print("Tabla 'reservas' creada o ya existente.")
+        logger.info("Tabla 'reservas' creada o ya existente.")
 
         conexion.commit()
     except Error as e:
-        print(f"Error al crear las tablas: {e}")
+        logger.error("Error al crear las tablas: %s", e)
     finally:
         cursor.close()
 
@@ -123,11 +151,11 @@ def seed_destinos(conexion):
         # 1. Primero, miramos si la tabla ya tiene algo dentro.
         cursor.execute("SELECT COUNT(*) FROM destinos")
         if cursor.fetchone()[0] > 0:
-            print("La tabla 'destinos' ya contiene datos. No se agregarán nuevos.")
+            logger.info("La tabla 'destinos' ya contiene datos. No se agregaran nuevos.")
             return
 
         # 2. Si está vacía, leemos el archivo JSON y metemos todos esos destinos en la tabla.
-        print("Poblando la tabla 'destinos' con datos iniciales...")
+        logger.info("Poblando la tabla 'destinos' con datos iniciales...")
         base_dir = os.path.dirname(os.path.abspath(__file__))
         json_path = os.path.join(base_dir, 'destinos_data.json')
         with open(json_path, 'r', encoding='utf-8') as f:
@@ -138,10 +166,10 @@ def seed_destinos(conexion):
             cursor.execute(query, (d['id'], d['nombre'], d['descripcion'], d['actividades'], d['costo']))
         
         conexion.commit()
-        print(f"{len(destinos)} destinos han sido agregados.")
+        logger.info("%s destinos han sido agregados.", len(destinos))
 
-    except Error as e:
-        print(f"Error al poblar la base de datos: {e}")
+    except (Error, FileNotFoundError, json.JSONDecodeError) as e:
+        logger.error("Error al poblar la base de datos: %s", e)
     finally:
         cursor.close()
 
@@ -153,10 +181,10 @@ def seed_paquetes(conexion):
     try:
         cursor.execute("SELECT COUNT(*) FROM paquetes")
         if cursor.fetchone()[0] > 0:
-            print("La tabla 'paquetes' ya contiene datos. No se agregarán nuevos.")
+            logger.info("La tabla 'paquetes' ya contiene datos. No se agregaran nuevos.")
             return
 
-        print("Poblando la tabla 'paquetes' con datos de ejemplo...")
+        logger.info("Poblando la tabla 'paquetes' con datos de ejemplo...")
         
         # Creamos unos paquetes de viaje de mentira para que la app tenga algo que mostrar.
         paquetes = [
@@ -192,9 +220,9 @@ def seed_paquetes(conexion):
         cursor.executemany("INSERT INTO paquete_destinos (paquete_id, destino_id) VALUES (%s, %s)", relaciones)
         
         conexion.commit()
-        print(f"{len(paquetes)} paquetes de ejemplo han sido agregados.")
+        logger.info("%s paquetes de ejemplo han sido agregados.", len(paquetes))
     except Error as e:
-        print(f"Error al poblar la tabla de paquetes: {e}")
+        logger.error("Error al poblar la tabla de paquetes: %s", e)
     finally:
         cursor.close()
 
@@ -208,22 +236,26 @@ def inicializar_db_completa():
     try:
         db_config = _load_db_config()
         if not db_config:
-            print("Error: Configuración no encontrada en config.json.")
+            logger.error("Configuracion no encontrada en config.json.")
             return False
 
         # 1. Crear Base de Datos (si no existe)
         db_name = db_config.get('database')
+        if not db_name or not re.fullmatch(r"[A-Za-z0-9_]+", str(db_name)):
+            logger.error("Nombre de base de datos invalido en config.json: %r", db_name)
+            return False
         # Copiamos config para conectar al servidor sin especificar DB
         server_config = db_config.copy()
         if 'database' in server_config:
             del server_config['database']
             
-        print(f"Conectando al servidor MySQL para verificar la BD '{db_name}'...")
+        logger.info("Conectando al servidor MySQL para verificar la BD '%s'...", db_name)
         conn_server = mysql.connector.connect(**server_config)
         cursor = conn_server.cursor()
         cursor.execute(f"CREATE DATABASE IF NOT EXISTS {db_name} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
+        cursor.close()
         conn_server.close()
-        print(f"Base de datos '{db_name}' verificada.")
+        logger.info("Base de datos '%s' verificada.", db_name)
 
         # 2. Conectar a la BD específica e inicializar tablas/datos
         conn_db = crear_conexion()
@@ -236,37 +268,8 @@ def inicializar_db_completa():
         return False
 
     except Error as e:
-        print(f"Error durante la inicialización de la base de datos: {e}")
+        logger.error("Error durante la inicializacion de la base de datos: %s", e)
         return False
 
-# Este bloque de código solo se ejecuta si abres este archivo directamente (y no desde otro).
-# Su misión es preparar toda la base de datos desde cero.
 if __name__ == '__main__':
-    try:
-        db_config = _load_db_config()
-        if not db_config:
-            raise Exception("La configuración de la base de datos no se encontró en config.json")
-
-        # 1. Nos conectamos al programa MySQL, pero sin elegir una base de datos todavía.
-        db_name = db_config.pop('database') # Quitamos temporalmente el nombre de la BD
-        conn_server = mysql.connector.connect(**db_config)
-        cursor = conn_server.cursor()
-
-        # 2. Le pedimos que cree nuestra base de datos si no la encuentra.
-        cursor.execute(f"CREATE DATABASE IF NOT EXISTS {db_name} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
-        print(f"Base de datos '{db_name}' creada o ya existente.")
-        conn_server.close()
-
-        # 3. Ahora sí, nos conectamos a nuestra base de datos específica para empezar a trabajar.
-        conn_db = crear_conexion()
-        if conn_db:
-            print("Inicializando tablas...")
-            crear_tablas_iniciales(conn_db)
-            # Después de crear las tablas, poblamos los datos iniciales
-            seed_destinos(conn_db)
-            seed_paquetes(conn_db)
-            conn_db.close()
-            print("Inicialización de la base de datos completada.")
-
-    except Error as e:
-        print(f"Ocurrió un error durante la inicialización: {e}")
+    inicializar_db_completa()

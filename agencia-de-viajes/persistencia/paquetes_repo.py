@@ -1,41 +1,40 @@
-from database import crear_conexion
-from mysql.connector import Error
-from modelos.paquete import Paquete
+import logging
 
-class PaquetesRepository:
+from mysql.connector import Error
+
+from modelos.paquete import Paquete
+from persistencia.base import BaseRepository
+
+logger = logging.getLogger(__name__)
+
+
+def _desde_fila(row):
+    return Paquete(
+        row["id"], row["nombre"], row["fecha_inicio"], row["fecha_fin"],
+        row["cupos"], row["costo"], row["descripcion"],
+    )
+
+
+class PaquetesRepository(BaseRepository):
     def obtener_todos(self):
-        conexion = crear_conexion()
-        if not conexion: return []
-        cursor = conexion.cursor(dictionary=True)
-        lista_paquetes = []
-        try:
-            cursor.execute("SELECT * FROM paquetes")
-            result = cursor.fetchall()
-            for row in result:
-                lista_paquetes.append(Paquete(
-                    row['id'], row['nombre'], row['fecha_inicio'], row['fecha_fin'], row['cupos'], row['costo'], row['descripcion']
-                ))
-            return lista_paquetes
-        except Error as e:
-            print(f"Error al obtener paquetes: {e}")
-            return []
-        finally:
-            cursor.close()
-            conexion.close()
+        with self._db(dictionary=True) as (conn, cursor):
+            if conn is None:
+                return []
+            try:
+                cursor.execute("SELECT * FROM paquetes")
+                return [_desde_fila(row) for row in cursor.fetchall()]
+            except Error as e:
+                logger.error("Error al obtener paquetes: %s", e)
+                return []
 
     def obtener_por_id(self, id):
-        conexion = crear_conexion()
-        if not conexion: return None
-        cursor = conexion.cursor(dictionary=True)
-        try:
-            cursor.execute("SELECT * FROM paquetes WHERE id = %s", (id,))
-            row = cursor.fetchone()
-            if row:
-                return Paquete(row['id'], row['nombre'], row['fecha_inicio'], row['fecha_fin'], row['cupos'], row['costo'], row['descripcion'])
-            return None
-        except Error as e:
-            print(f"Error al obtener paquete: {e}")
-            return None
-        finally:
-            cursor.close()
-            conexion.close()
+        with self._db(dictionary=True) as (conn, cursor):
+            if conn is None:
+                return None
+            try:
+                cursor.execute("SELECT * FROM paquetes WHERE id = %s", (id,))
+                row = cursor.fetchone()
+                return _desde_fila(row) if row else None
+            except Error as e:
+                logger.error("Error al obtener paquete: %s", e)
+                return None

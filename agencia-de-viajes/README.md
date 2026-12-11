@@ -13,6 +13,14 @@ descripción original).
   instrucciones de IA del equipo en `Gemini_Instrucciones.md`.
 - **Configuración**: el `config.json` con password y API key quedó fuera a
   propósito. Para correrla, copia [`config.example.json`](config.example.json)
-  como `config.json` local (está en el `.gitignore` raíz) con tus valores.
+  como `config.json` local (está en ambos `.gitignore`) con tus valores.
   Dependencias en `requirements.txt`; entry point `app.py`.
+- **Refactor OOP (T-010)**: modelos `@dataclass`, repositorios con
+  `BaseRepository._db()` y logging, `PaquetesService` delegando la reserva
+  transaccional en `ReservasRepository`, y `api.py` archivado en `legacy/`.
+  Tests sin MySQL en `tests/` (`python -m pytest -q` desde esta carpeta,
+  con `requirements.txt` + pytest instalados en un venv).
+- **Admin por defecto**: se crea solo si no existe. Su clave sale de la
+  variable de entorno `AGENCIA_ADMIN_PASSWORD`; sin ella se usa la demo
+  histórica y la app avisa por consola. Cámbiala si la despliegas.
 - Las credenciales publicadas en el repo original deben rotarse/revocarse.

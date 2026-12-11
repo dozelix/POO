@@ -12,7 +12,22 @@ from servicio_negocio.destinos_service import DestinosService
 from servicio_negocio.reserva_service import ReservaService
 from servicio_negocio.paquetes_service import PaquetesService
 from servicio_negocio.pais_service import PaisService
-from modelos.usuario import Usuario
+
+
+# Paleta y fuentes (antes vivian dentro de App.__init__)
+PRIMARY_COLOR = "#4A90E2"
+SECONDARY_COLOR = "#F5F7FA"
+TEXT_COLOR = "#2C3E50"
+BUTTON_HOVER_COLOR = "#357ABD"
+TREEVIEW_HEADER_BG = "#DCE4F2"
+WHITE = "#FFFFFF"
+ACCENT_COLOR = "#E67E22"
+BORDER_COLOR = "#BDC3C7"
+INFO_BG = "#E1E1E1"
+MAIN_FONT = ("Segoe UI", 10)
+HEADER_FONT = ("Segoe UI", 20, "bold")
+BUTTON_FONT = ("Segoe UI", 10, "bold")
+ITALIC_FONT = ("Segoe UI", 10, "italic")
 
 # Inicialización de Servicios
 usuario_repo = UsuarioRepository()
@@ -33,18 +48,6 @@ class App(tk.Tk):
         style = ttk.Style(self)
         style.theme_use('clam')
 
-        # PALETA DE COLORES "MODERNA Y AMIGABLE"
-        PRIMARY_COLOR = "#4A90E2"       # Azul suave y moderno
-        SECONDARY_COLOR = "#F5F7FA"     # Fondo casi blanco, muy limpio
-        TEXT_COLOR = "#2C3E50"          # Gris oscuro azulado (más elegante)
-        BUTTON_HOVER_COLOR = "#357ABD"  # Azul un poco más oscuro para el hover
-        TREEVIEW_HEADER_BG = "#DCE4F2"  # Azul grisáceo claro para cabeceras
-        WHITE = "#FFFFFF"
-
-        # FUENTES (Segoe UI es estándar en Windows y se ve muy bien)
-        MAIN_FONT = ("Segoe UI", 10)
-        HEADER_FONT = ("Segoe UI", 20, "bold")
-        BUTTON_FONT = ("Segoe UI", 10, "bold")
 
         self.configure(background=SECONDARY_COLOR)
 
@@ -61,7 +64,7 @@ class App(tk.Tk):
                   background=[('active', PRIMARY_COLOR), ('selected', PRIMARY_COLOR)], foreground=[('active', WHITE), ('selected', WHITE)])
         
         style.configure("TEntry", padding=5, fieldbackground=WHITE)
-        style.configure("TLabelframe", background=SECONDARY_COLOR, bordercolor="#BDC3C7", relief="solid", borderwidth=1)
+        style.configure("TLabelframe", background=SECONDARY_COLOR, bordercolor=BORDER_COLOR, relief="solid", borderwidth=1)
         style.configure("TLabelframe.Label", background=SECONDARY_COLOR, foreground=PRIMARY_COLOR, font=("Segoe UI", 11, "bold"))
 
         style.configure("Treeview.Heading", background=TREEVIEW_HEADER_BG, foreground=TEXT_COLOR, font=("Segoe UI", 10, "bold"), padding=8)
@@ -123,11 +126,17 @@ class LoginPage(tk.Frame):
             
             # Verificar rol (Consulta directa para asegurar)
             conn = crear_conexion()
+            if conn is None:
+                messagebox.showerror("Error", "Sin conexión a la base de datos. Inténtalo de nuevo.")
+                return
             cursor = conn.cursor()
-            cursor.execute("SELECT rol FROM usuarios WHERE id = %s", (usuario.id,))
-            res = cursor.fetchone()
-            rol = res[0] if res else 'cliente'
-            conn.close()
+            try:
+                cursor.execute("SELECT rol FROM usuarios WHERE id = %s", (usuario.id,))
+                res = cursor.fetchone()
+                rol = res[0] if res else 'cliente'
+            finally:
+                cursor.close()
+                conn.close()
 
             if rol == 'admin':
                 self.controller.show_frame(AdminDashboard)
@@ -173,10 +182,6 @@ class RegisterPage(tk.Frame):
         login_button = ttk.Button(self, text="⬅ Volver al Login",
                                   command=lambda: controller.show_frame(LoginPage))
         login_button.pack()
-
-    def validate_password(self, password):
-        if len(password) < 4: return False, "La contraseña es muy corta."
-        return True, ""
 
     def validate_email(self, email):
         return re.match(r"[^@]+@[^@]+\.[^@]+", email)
@@ -261,7 +266,7 @@ class ClientDashboard(tk.Frame):
 
         # Esta etiqueta nos avisara qué destino tenemos seleccionado.
         ttk.Label(reserva_frame, text="Destino Seleccionado:").grid(row=0, column=0, padx=5, pady=5, sticky="w")
-        self.destino_label = ttk.Label(reserva_frame, text="Ninguno", font=("Arial", 10, "italic"))
+        self.destino_label = ttk.Label(reserva_frame, text="Ninguno", font=ITALIC_FONT)
         self.destino_label.grid(row=0, column=1, padx=5, pady=5, sticky="w")
 
         ttk.Label(reserva_frame, text="Fecha (YYYY-MM-DD):").grid(row=1, column=0, padx=5, pady=5, sticky="w")
@@ -274,13 +279,13 @@ class ClientDashboard(tk.Frame):
         self.personas_entry.bind("<KeyRelease>", self.actualizar_costo_destino)
 
         ttk.Label(reserva_frame, text="Costo Total Estimado:").grid(row=3, column=0, padx=5, pady=5, sticky="w")
-        self.costo_total_label = ttk.Label(reserva_frame, text="$0", font=("Segoe UI", 10, "bold"), foreground="#E67E22")
+        self.costo_total_label = ttk.Label(reserva_frame, text="$0", font=BUTTON_FONT, foreground=ACCENT_COLOR)
         self.costo_total_label.grid(row=3, column=1, padx=5, pady=5, sticky="w")
 
         ttk.Button(reserva_frame, text="✅ Confirmar Reserva", command=self.crear_reserva).grid(row=2, column=2, rowspan=2, padx=20, sticky="ew")
 
         # --- Panel de Información del País (NUEVO) ---
-        self.info_pais_label = ttk.Label(reserva_frame, text="[Info del País]", background="#E1E1E1", relief="sunken", anchor="nw", padding=10, width=30)
+        self.info_pais_label = ttk.Label(reserva_frame, text="[Info del País]", background=INFO_BG, relief="sunken", anchor="nw", padding=10, width=30)
         self.info_pais_label.grid(row=0, column=3, rowspan=4, padx=10, pady=5, sticky="ns")
 
         reserva_frame.columnconfigure(1, weight=1)
@@ -309,7 +314,7 @@ class ClientDashboard(tk.Frame):
         reserva_p_frame.pack(pady=10, padx=10, fill="x")
 
         ttk.Label(reserva_p_frame, text="Paquete Seleccionado:").grid(row=0, column=0, padx=5, pady=5, sticky="w")
-        self.paquete_label = ttk.Label(reserva_p_frame, text="Ninguno", font=("Arial", 10, "italic"))
+        self.paquete_label = ttk.Label(reserva_p_frame, text="Ninguno", font=ITALIC_FONT)
         self.paquete_label.grid(row=0, column=1, padx=5, pady=5, sticky="w")
 
         ttk.Label(reserva_p_frame, text="Cantidad de Personas:").grid(row=1, column=0, padx=5, pady=5, sticky="w")
@@ -318,7 +323,7 @@ class ClientDashboard(tk.Frame):
         self.personas_p_entry.bind("<KeyRelease>", self.actualizar_costo_paquete)
 
         ttk.Label(reserva_p_frame, text="Costo Total Estimado:").grid(row=2, column=0, padx=5, pady=5, sticky="w")
-        self.costo_total_p_label = ttk.Label(reserva_p_frame, text="$0", font=("Segoe UI", 10, "bold"), foreground="#E67E22")
+        self.costo_total_p_label = ttk.Label(reserva_p_frame, text="$0", font=BUTTON_FONT, foreground=ACCENT_COLOR)
         self.costo_total_p_label.grid(row=2, column=1, padx=5, pady=5, sticky="w")
 
         ttk.Button(reserva_p_frame, text="✅ Confirmar Reserva", command=self.crear_reserva_paquete).grid(row=2, column=2, padx=20, sticky="ew")
@@ -655,6 +660,9 @@ class AdminDashboard(tk.Frame):
         
         if confirm:
             conn = crear_conexion()
+            if conn is None:
+                messagebox.showerror("Error", "Sin conexión a la base de datos.")
+                return
             cursor = conn.cursor()
             try:
                 cursor.execute("DELETE FROM reservas WHERE id = %s", (reserva_id,))
@@ -694,6 +702,9 @@ class AdminDashboard(tk.Frame):
                 return
                 
             conn = crear_conexion()
+            if conn is None:
+                messagebox.showerror("Error", "Sin conexión a la base de datos.")
+                return
             cursor = conn.cursor()
             try:
                 cursor.execute("UPDATE reservas SET cantidad_personas = %s WHERE id = %s", (nuevo_pax, reserva_id))

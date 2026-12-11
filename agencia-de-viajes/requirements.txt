@@ -1,3 +1,4 @@
-mysql-connector-python
-requests
-Pillow
+# Runtime (Tkinter viene con Python: en Arch `tk`, en Debian/Ubuntu `python3-tk`)
+mysql-connector-python>=8.0.26
+requests>=2.31.0
+Pillow>=10.0.0

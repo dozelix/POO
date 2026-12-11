@@ -1,23 +1,33 @@
 import hashlib
+import hmac
+from dataclasses import dataclass
+from typing import Optional
 
+
+@dataclass
 class Usuario:
-    """Clase que representa a un usuario (solo datos y hashing)."""
-    
-    def __init__(self, username, password, nombre=None, apellido=None, correo=None, id=None):
-        self.id = id
-        self.username = username
-        self.password = password  # Contraseña ya hasheada si viene de la DB
-        self.nombre = nombre
-        self.apellido = apellido
-        self.correo = correo
-        
+    """Usuario del sistema: datos y hashing de contrasena.
+
+    El hash SHA-256 se mantiene por compatibilidad con las bases de datos
+    ya sembradas por esta version; migrarlo a un esquema con sal queda
+    fuera de este refactor (ver ticket T-010).
+    """
+
+    username: str
+    password: str  # Contrasena ya hasheada si viene de la DB
+    nombre: Optional[str] = None
+    apellido: Optional[str] = None
+    correo: Optional[str] = None
+    id: Optional[int] = None
+
     @staticmethod
     def hash_password(password):
-        """Genera un hash seguro para la contraseña."""
-        # Se asegura de que la entrada sea bytes y usa SHA256.
-        return hashlib.sha256(password.encode('utf-8')).hexdigest()
+        """Genera el hash de la contrasena (SHA-256, compatibilidad)."""
+        return hashlib.sha256(password.encode("utf-8")).hexdigest()
 
     @staticmethod
     def verify_password(hashed_password, provided_password):
-        """Compara una contraseña dada con el hash almacenado."""
-        return hashed_password == Usuario.hash_password(provided_password)
+        """Compara una contrasena dada con el hash almacenado."""
+        return hmac.compare_digest(
+            hashed_password, Usuario.hash_password(provided_password)
+        )

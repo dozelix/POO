@@ -1,10 +1,14 @@
-# modelos/reserva.py (Ahora completo)
+from dataclasses import dataclass
+from typing import Optional
+
+
+@dataclass
 class Reserva:
-    def __init__(self, usuario_id, fecha_reserva, cantidad_personas, paquete_id=None, destino_id=None, id=None):
-        self.id = id
-        self.usuario_id = usuario_id
-        self.paquete_id = paquete_id
-        self.destino_id = destino_id
-        self.fecha_reserva = fecha_reserva
-        self.cantidad_personas = cantidad_personas
-        self.fecha_creacion = None  # Se asigna automáticamente en la base de datos
+    usuario_id: int
+    fecha_reserva: str
+    cantidad_personas: int
+    paquete_id: Optional[int] = None
+    destino_id: Optional[int] = None
+    id: Optional[int] = None
+    # Se asigna automaticamente en la base de datos al insertar.
+    fecha_creacion: Optional[str] = None

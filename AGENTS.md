@@ -10,9 +10,11 @@
 - `gestion-empleados-indicadores/` — snapshot histórico (Empleados+indicadores, MySQL/auth).
 - `agencia-de-viajes/` — snapshot histórico en equipo (viajes, MySQL).
 
-Cada evaluación es independiente: dependencias, ejecución y hasta estilo
-propios. No se comparte código entre carpetas ni se refactorizan los
-snapshots E3/E4 salvo ticket explícito. E2 es la única con desarrollo activo.
+Cada app es un sistema diferente y autocontenido: dependencias, ejecución
+y hasta estilo propios. **Ninguna app comparte código con las demás**:
+prohibido importar entre carpetas de apps o crear librerías comunes entre
+ellas; si un patrón se repite (p. ej. un tema visual), se duplica a
+propósito dentro de cada app. E2 no se toca desde E3/E4 ni viceversa.
 
 ## Seguridad
 
