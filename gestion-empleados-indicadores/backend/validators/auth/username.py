@@ -2,7 +2,6 @@
 Validador de nombres de usuario.
 """
 
-from typing import Tuple
 from ..common.validation import (
     validation_chain,
     length_validator,

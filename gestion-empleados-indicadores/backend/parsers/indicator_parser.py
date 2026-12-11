@@ -3,8 +3,7 @@ Módulo que contiene los Parsers para transformar la respuesta de una API
 en el objeto de datos IndicatorData (Patrón Strategy).
 """
 import logging
-import json
-from typing import List, Dict, Any
+from typing import Any, Dict
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime

@@ -3,7 +3,7 @@ Repositorio (CRUD) para la entidad EconomicIndicator.
 Implementa el método CREATE para guardar la data de la API.
 Hereda de BaseCRUD.
 """
-from typing import Dict, Any, Optional
+from typing import Any
 from .base_crud import BaseCRUD
 from ..common.db import BaseDAO
 import logging

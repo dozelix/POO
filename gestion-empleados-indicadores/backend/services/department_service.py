@@ -2,8 +2,7 @@
 
 from typing import List, Dict, Any, Optional
 import logging
-from database import DepartmentCRUD
-from database import EmployeeCRUD # Se necesita para la verificación antes de eliminar
+from database import DepartmentCRUD, EmployeeCRUD # EmployeeCRUD: verificacion antes de eliminar
 
 logger = logging.getLogger(__name__)
 

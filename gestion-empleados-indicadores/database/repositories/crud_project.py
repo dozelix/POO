@@ -1,7 +1,6 @@
 from typing import Dict, Any, List, Optional
 from .base_crud import BaseCRUD
 from ..common.db import BaseDAO
-from datetime import datetime
 
 class ProjectCRUD(BaseCRUD):
     """Implementa operaciones de acceso a datos para proyectos."""

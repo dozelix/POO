@@ -3,12 +3,13 @@ Punto de entrada principal de la aplicación.
 Inicializa la base de datos, crea los servicios y lanza la interfaz gráfica.
 """
 import tkinter as tk
+from tkinter import messagebox
 from typing import Dict, Any, Optional
 import logging.config
 import sys
 
 # Importar configuración
-from config import UI_CONFIG, LOGGING_CONFIG, DB_CONFIG, API_CONFIG
+from config import UI_CONFIG, LOGGING_CONFIG, API_CONFIG
 
 # Configurar Logging
 logging.config.dictConfig(LOGGING_CONFIG)
@@ -29,7 +30,6 @@ from backend.services.indicator_service import IndicatorService
 
 # Importar Parser e Indicadores
 from backend.parsers.indicator_parser import MindicadorParser
-from backend.common.api_connector import APIConnector
 
 # Importar Frames
 from frontend.login_frame import LoginFrame 
@@ -179,7 +179,8 @@ def main():
         
         # 1. Inicializar la base de datos (no abortar si falla; la app puede seguir en modo degradado)
         logger.info("Paso 1: Inicializando base de datos...")
-        if not init_database():
+        bd_ok = init_database()
+        if not bd_ok:
             logger.warning("! La inicialización de la base de datos falló. Continuando en modo degradado. Algunas funcionalidades que requieren BD pueden no estar disponibles.")
         
         # 2. Crear e inyectar servicios
@@ -189,6 +190,12 @@ def main():
         # 3. Crear y ejecutar la aplicación GUI
         logger.info("Paso 3: Lanzando interfaz gráfica...")
         app = AppController(services)
+        if not bd_ok:
+            messagebox.showwarning(
+                "Base de datos no disponible",
+                "No se pudo inicializar la base de datos (revisa tu .env y que MySQL esté corriendo). "
+                "La aplicación funcionará en modo degradado: los listados aparecerán vacíos.",
+            )
         app.run()
         
         logger.info("=" * 60)

@@ -1,5 +1,6 @@
 import tkinter as tk
-from tkinter import ttk, messagebox, simpledialog
+from tkinter import ttk, messagebox
+from frontend.common.ui import COLOR_HEADER
 from frontend.project_details_window import ProjectDetailsWindow
 from typing import Dict, Any
 import logging
@@ -31,14 +32,14 @@ class EmployeeFrame(tk.Frame):
     def _create_ui(self):
         """Crea la interfaz con pestañas (Notebook)."""
         # Header
-        header_frame = tk.Frame(self, bg='#2c3e50')
+        header_frame = tk.Frame(self, bg=COLOR_HEADER)
         header_frame.pack(fill="x", pady=5)
         
         self.user_label = tk.Label(
             header_frame,
             text="",
             font=('Arial', 14, 'bold'),
-            bg='#2c3e50',
+            bg=COLOR_HEADER,
             fg='white',
             pady=10
         )
@@ -138,7 +139,7 @@ class EmployeeFrame(tk.Frame):
                     "✓" if proj.get('completed') else "✗"
                 ))
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo cargar proyectos: {str(e)}")
+            messagebox.showerror("Error", "No se pudo cargar los proyectos. Revisa la conexión e inténtalo de nuevo.")
 
     def _mark_project_completed(self):
         """Marcar proyecto como completado."""
@@ -157,7 +158,7 @@ class EmployeeFrame(tk.Frame):
             else:
                 messagebox.showerror("Error", "No se pudo actualizar el proyecto.")
         except Exception as e:
-            messagebox.showerror("Error", f"Error: {str(e)}")
+            messagebox.showerror("Error", "Ocurrió un error inesperado. Inténtalo de nuevo.")
 
     def _view_project_details(self):
         """Abrir ventana modal con detalles del proyecto seleccionado (empleado)."""
@@ -172,7 +173,7 @@ class EmployeeFrame(tk.Frame):
             ProjectDetailsWindow(self, int(proj_id), self.project_service, emp_service)
         except Exception as e:
             logger.exception("Error al abrir detalles del proyecto")
-            messagebox.showerror("Error", f"No se pudo abrir detalles: {e}")
+            messagebox.showerror("Error", "No se pudo abrir el detalle. Inténtalo de nuevo.")
 
     # ============================================
     # PESTAÑA 2: INDICADORES ECONÓMICOS
@@ -319,19 +320,6 @@ class EmployeeFrame(tk.Frame):
                 f"Verifique su conexión a Internet e intente de nuevo."
             )
 
-    def _save_indicator(self):
-        """Guardar indicador consultado en la BD."""
-        if not self.current_indicator_data:
-            messagebox.showerror("Error", "Primero debe consultar un indicador.")
-            return
-
-        try:
-            # TODO: Implementar guardado en BD
-            messagebox.showinfo("Éxito", "Indicador guardado exitosamente.")
-            self._load_saved_indicators()
-        except Exception as e:
-            messagebox.showerror("Error", f"No se pudo guardar: {str(e)}")
-
     def _load_saved_indicators(self):
         """Cargar indicadores guardados del empleado actual desde la base de datos y mostrarlos en la tabla."""
         self.indicators_tree.delete(*self.indicators_tree.get_children())
@@ -357,7 +345,7 @@ class EmployeeFrame(tk.Frame):
                     ind.get('sitio_proveedor', '')
                 ))
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo cargar indicadores: {str(e)}")
+            messagebox.showerror("Error", "No se pudo cargar los indicadores. Revisa tu conexión e inténtalo de nuevo.")
 
     def tkraise(self):
         """Actualizar datos al mostrar el frame."""

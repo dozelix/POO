@@ -67,10 +67,10 @@ class LoginFrame(tk.Frame):
                 messagebox.showerror("Error de Login", "Usuario o contraseña incorrectos.")
 
         except ValueError as e:
-            messagebox.showerror("Error de Validación", str(e))
+            messagebox.showerror("Error de Validación", "Revisa los datos ingresados e inténtalo de nuevo.")
 
         except Exception as e:
-            messagebox.showerror("Error", f"Error inesperado: {str(e)}")
+            messagebox.showerror("Error", "Ocurrió un error inesperado. Inténtalo de nuevo.")
 
     def _set_session_data(self, user_data: dict):
         self.controller.current_user_id = user_data['id']

@@ -6,10 +6,9 @@ Utiliza la configuración de la base de datos (DB_CONFIG).
 import mysql.connector
 from mysql.connector import Error
 import logging
-from config import DB_CONFIG # Asumimos que DB_CONFIG se importa de config.py
-from config import LOGGING_CONFIG
 import logging.config
-from typing import Optional, Tuple, List, Dict, Any
+from config import DB_CONFIG, LOGGING_CONFIG
+from typing import List, Optional, Tuple
 
 # Configuración del logging
 logging.config.dictConfig(LOGGING_CONFIG)

@@ -1,6 +1,5 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
-from typing import Any, Dict, List
 
 class ProjectDetailsWindow(tk.Toplevel):
     """Ventana modal que muestra detalles de un proyecto y empleados asignados."""

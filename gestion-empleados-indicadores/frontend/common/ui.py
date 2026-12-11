@@ -15,6 +15,9 @@ PADDING_LARGE = 20
 FONT_TITLE = ('Arial', 20, 'bold')
 FONT_NORMAL = ('Arial', 10)
 FONT_BOLD = ('Arial', 10, 'bold')
+FONT_HEADER = ('Arial', 18, 'bold')
+COLOR_HEADER = '#2c3e50'
+COLOR_SEARCH = '#ecf0f1'
 
 
 class BaseModalWindow(tk.Toplevel):

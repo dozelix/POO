@@ -1,3 +1,6 @@
+"""Script manual (no es suite pytest): verifica API/parser de indicadores contra la red real.
+Correr: python3 manual_indicadores.py ; el exit code es el veredicto.
+"""
 #!/usr/bin/env python3
 """
 Test simple para validar que el servicio de indicadores funciona.
@@ -12,7 +15,7 @@ from config import API_CONFIG
 logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
 logger = logging.getLogger(__name__)
 
-def test_api_connector():
+def check_api_connector():
     """Test 1: Conectar a la API Mindicador."""
     logger.info("=" * 60)
     logger.info("TEST 1: Conectar a API Mindicador")
@@ -35,7 +38,7 @@ def test_api_connector():
         logger.error(f"✗ Falló: {e}")
         return False
 
-def test_parser():
+def check_parser():
     """Test 2: Parsear respuesta de API."""
     logger.info("=" * 60)
     logger.info("TEST 2: Parsear respuesta de API (Dólar)")
@@ -66,7 +69,7 @@ def test_parser():
         traceback.print_exc()
         return False
 
-def test_all_indicators():
+def check_all_indicators():
     """Test 3: Probar todos los indicadores."""
     logger.info("=" * 60)
     logger.info("TEST 3: Probar todos los indicadores soportados")
@@ -100,11 +103,11 @@ if __name__ == "__main__":
     logger.info("INICIANDO TESTS DE INDICADORES")
     logger.info("=" * 60 + "\n")
     
-    test1 = test_api_connector()
+    test1 = check_api_connector()
     print()
-    test2 = test_parser()
+    test2 = check_parser()
     print()
-    test3 = test_all_indicators()
+    test3 = check_all_indicators()
     
     logger.info("\n" + "=" * 60)
     if test1 and test2 and test3:

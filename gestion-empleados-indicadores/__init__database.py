@@ -146,7 +146,6 @@ def insert_demo_data():
     """Insertar datos de demo: 10 empleados y 5 proyectos."""
     try:
         import bcrypt
-        from datetime import datetime, timedelta
         
         conn = mysql.connector.connect(**DB_CONFIG)
         cursor = conn.cursor()

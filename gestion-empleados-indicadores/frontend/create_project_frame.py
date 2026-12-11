@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
+from frontend.common.ui import COLOR_HEADER, FONT_HEADER
 from typing import Dict, Any
 from datetime import datetime
 import logging
@@ -34,8 +35,8 @@ class CreateProjectFrame(tk.Frame):
         header = tk.Label(
             self,
             text="CREAR NUEVO PROYECTO",
-            font=('Arial', 18, 'bold'),
-            bg='#2c3e50',
+            font=FONT_HEADER,
+            bg=COLOR_HEADER,
             fg='white',
             pady=10
         )
@@ -133,7 +134,7 @@ class CreateProjectFrame(tk.Frame):
                 messagebox.showerror("Error", msg)
         except Exception as e:
             logger.exception("Error creando proyecto")
-            messagebox.showerror("Error", f"No se pudo crear el proyecto: {e}")
+            messagebox.showerror("Error", "No se pudo crear el proyecto. Revisa los datos e inténtalo de nuevo.")
 
     def _cancel(self):
         """Limpiar formulario."""

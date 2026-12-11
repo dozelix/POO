@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
+from frontend.common.ui import COLOR_HEADER, COLOR_SEARCH, FONT_HEADER
 from frontend.project_details_window import ProjectDetailsWindow
 from typing import Dict, Any, List, Tuple
 import logging
@@ -40,8 +41,8 @@ class AdminFrame(tk.Frame):
         header = tk.Label(
             self,
             text="PANEL DE ADMINISTRACIÓN",
-            font=('Arial', 18, 'bold'),
-            bg='#2c3e50',
+            font=FONT_HEADER,
+            bg=COLOR_HEADER,
             fg='white',
             pady=10
         )
@@ -77,11 +78,11 @@ class AdminFrame(tk.Frame):
     def _setup_employees_tab(self):
         """Configurar el CRUD de Empleados."""
         # Barra de búsqueda
-        search_frame = tk.Frame(self.employees_tab, bg='#ecf0f1', height=45)
+        search_frame = tk.Frame(self.employees_tab, bg=COLOR_SEARCH, height=45)
         search_frame.pack(fill="x", padx=10, pady=10)
         search_frame.pack_propagate(False)
 
-        tk.Label(search_frame, text=" Buscar empleado:", font=('Arial', 10, 'bold'), bg='#ecf0f1').pack(side="left", padx=5, pady=5)
+        tk.Label(search_frame, text=" Buscar empleado:", font=('Arial', 10, 'bold'), bg=COLOR_SEARCH).pack(side="left", padx=5, pady=5)
         
         self.employees_search = tk.StringVar()
         self.employees_search.trace('w', lambda *args: self._filter_employees())
@@ -385,11 +386,11 @@ class AdminFrame(tk.Frame):
     def _setup_departments_tab(self):
         """Configurar el CRUD de Departamentos."""
         # Barra de búsqueda
-        search_frame = tk.Frame(self.departments_tab, bg='#ecf0f1', height=45)
+        search_frame = tk.Frame(self.departments_tab, bg=COLOR_SEARCH, height=45)
         search_frame.pack(fill="x", padx=10, pady=10)
         search_frame.pack_propagate(False)
 
-        tk.Label(search_frame, text=" Buscar departamento:", font=('Arial', 10, 'bold'), bg='#ecf0f1').pack(side="left", padx=5, pady=5)
+        tk.Label(search_frame, text=" Buscar departamento:", font=('Arial', 10, 'bold'), bg=COLOR_SEARCH).pack(side="left", padx=5, pady=5)
         
         self.departments_search = tk.StringVar()
         self.departments_search.trace('w', lambda *args: self._filter_departments())
@@ -516,11 +517,11 @@ class AdminFrame(tk.Frame):
     def _setup_projects_tab(self):
         """Configurar el CRUD de Proyectos."""
         # Barra de búsqueda
-        search_frame = tk.Frame(self.projects_tab, bg='#ecf0f1', height=45)
+        search_frame = tk.Frame(self.projects_tab, bg=COLOR_SEARCH, height=45)
         search_frame.pack(fill="x", padx=10, pady=10)
         search_frame.pack_propagate(False)
 
-        tk.Label(search_frame, text=" Buscar proyecto:", font=('Arial', 10, 'bold'), bg='#ecf0f1').pack(side="left", padx=5, pady=5)
+        tk.Label(search_frame, text=" Buscar proyecto:", font=('Arial', 10, 'bold'), bg=COLOR_SEARCH).pack(side="left", padx=5, pady=5)
         
         self.projects_search = tk.StringVar()
         self.projects_search.trace('w', lambda *args: self._filter_projects())
@@ -625,7 +626,7 @@ class AdminFrame(tk.Frame):
             self.controller.show_frame("CreateProjectFrame")
         except Exception as e:
             logger.exception("Error al abrir CreateProjectFrame")
-            messagebox.showerror("Error", f"No se pudo abrir el formulario: {e}")
+            messagebox.showerror("Error", "No se pudo abrir el formulario. Revisa los datos e inténtalo de nuevo.")
 
     def _edit_project_dialog(self):
         """Diálogo para editar proyecto."""
@@ -761,4 +762,4 @@ class AdminFrame(tk.Frame):
             ProjectDetailsWindow(self, int(proj_id), self.project_service, self.employee_service)
         except Exception as e:
             logger.exception("Error al abrir detalles del proyecto")
-            messagebox.showerror("Error", f"No se pudo abrir detalles: {e}")
+            messagebox.showerror("Error", "No se pudo abrir el detalle. Inténtalo de nuevo.")

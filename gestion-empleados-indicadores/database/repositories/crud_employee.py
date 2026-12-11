@@ -2,7 +2,7 @@
 Repositorio (CRUD) consolidado para la entidad Employee.
 Hereda de BaseCRUD para las operaciones genéricas.
 """
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, Optional
 from .base_crud import BaseCRUD
 from ..common.db import BaseDAO 
 import logging

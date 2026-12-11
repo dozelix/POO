@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
+from frontend.common.ui import COLOR_HEADER, FONT_HEADER
 from typing import Dict, Any
 import logging
 
@@ -33,8 +34,8 @@ class CreateEmployeeFrame(tk.Frame):
         header = tk.Label(
             self,
             text="CREAR NUEVO EMPLEADO",
-            font=('Arial', 18, 'bold'),
-            bg='#2c3e50',
+            font=FONT_HEADER,
+            bg=COLOR_HEADER,
             fg='white',
             pady=10
         )
@@ -126,7 +127,7 @@ class CreateEmployeeFrame(tk.Frame):
             if dept_names:
                 self.department_combo.current(0)
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo cargar departamentos: {str(e)}")
+            messagebox.showerror("Error", "No se pudieron cargar los departamentos. Inténtalo de nuevo.")
 
     def _update_validation(self, event=None):
         """Actualizar validaciones en tiempo real."""
@@ -170,7 +171,7 @@ class CreateEmployeeFrame(tk.Frame):
                 messagebox.showerror("Contraseña Débil", msg)
                 return
         except Exception as e:
-            messagebox.showerror("Error", f"Error al validar contraseña: {str(e)}")
+            messagebox.showerror("Error", "No se pudo validar la contraseña. Inténtalo de nuevo.")
             return
 
         # Crear empleado: usar AuthService.register y asignar department_id
@@ -198,7 +199,7 @@ class CreateEmployeeFrame(tk.Frame):
                 messagebox.showerror("Error al crear empleado", msg)
 
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo crear el empleado: {str(e)}")
+            messagebox.showerror("Error", "No se pudo crear el empleado. Revisa los datos e inténtalo de nuevo.")
 
     def tkraise(self):
         """Actualizar datos al mostrar el frame."""

@@ -2,7 +2,7 @@
 """
 Repositorio (CRUD) consolidado para la entidad Department.
 """
-from typing import Dict, Any, Optional, List
+from typing import Optional
 from .base_crud import BaseCRUD
 from ..common.db import BaseDAO
 import logging

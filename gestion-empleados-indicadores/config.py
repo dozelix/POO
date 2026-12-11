@@ -19,7 +19,7 @@ load_dotenv(BASE_DIR / '.env')
 def get_env(key, default=None, type_func=str):
     """Obtiene una variable de entorno, aplica una función de tipo y maneja el valor por defecto."""
     value = os.getenv(key)
-    if value is None:
+    if value is None or value == '':
         return default
     try:
         # Intenta convertir el valor (ej. a int)
@@ -33,7 +33,7 @@ def get_env(key, default=None, type_func=str):
 MYSQL_HOST = get_env('MYSQL_HOST', 'localhost')
 MYSQL_DATABASE = get_env('MYSQL_DATABASE', 'app_gestion')
 MYSQL_USER = get_env('MYSQL_USER', 'app_user')
-MYSQL_PASSWORD = get_env('MYSQL_PASSWORD', 'Aa123456@secure')
+MYSQL_PASSWORD = get_env('MYSQL_PASSWORD', '')  # Sin default: definela en tu .env
 MYSQL_PORT = get_env('MYSQL_PORT', 3306, int)
 
 # Configuración para usuario admin (root) - para inicialización de BD
@@ -100,6 +100,6 @@ API_CONFIG = {
 
 # --- 4. CONFIGURACIÓN DE LA INTERFAZ GRÁFICA (UI) ---
 UI_CONFIG = {
-    'window_title': 'Sistema de Gestión de Empleados',
+    'window_title': 'Gestión de Empleados e Indicadores',
     'window_size': '900x700',
 }

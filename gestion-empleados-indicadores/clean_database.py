@@ -2,6 +2,8 @@
 Script para limpiar la base de datos (borrar todos los datos).
 Útil para resetear y reiniciar con datos de prueba nuevos.
 """
+import sys
+
 import mysql.connector
 from mysql.connector import Error
 import logging
@@ -54,4 +56,12 @@ def clean_database():
 
 
 if __name__ == "__main__":
+    if "--yes" not in sys.argv:
+        try:
+            respuesta = input(f"Esto BORRARA todos los datos de '{DB_CONFIG.get('database')}'. ¿Continuar? [s/N] ")
+        except EOFError:
+            respuesta = ""
+        if respuesta.strip().lower() not in ("s", "si", "sí", "y", "yes"):
+            print("Cancelado. Nada fue borrado. (Usa --yes para omitir la confirmacion.)")
+            sys.exit(0)
     clean_database()
