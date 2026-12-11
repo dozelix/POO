@@ -1,7 +1,7 @@
 # Evaluación 2 — Sistema de Gestión de Empleados
 
-> Parte del monorepo [`POO`](../../README.md). Esta carpeta es la app activa
-> del curso; E3 y E4 son snapshots históricos en `../E3` y `../E4`.
+> Parte del monorepo [`POO`](../README.md). Esta carpeta es la app activa
+> del curso; E3 y E4 son snapshots históricos en `../gestion-empleados-indicadores` y `../agencia-de-viajes`.
 
 Aplicación de escritorio (Tkinter + SQLite, solo biblioteca estándar de
 Python) para gestionar empleados, departamentos, proyectos, informes,
@@ -15,7 +15,7 @@ Requiere Python 3.10+ con Tkinter (en Arch: paquete `tk`; en Debian/Ubuntu:
 `python3-tk`). No hay dependencias pip en runtime.
 
 ```bash
-cd evaluaciones/E2   # desde la raiz del monorepo POO
+cd sistema-gestion-empleados   # desde la raiz del monorepo POO
 python3 app.py
 ```
 
@@ -58,7 +58,7 @@ crea su propio repositorio.
 
 ## Documentación de ingeniería
 
-- [Metodología de ingeniería de software agéntica](../../docs/metodologia/metodologia.md)
+- [Metodología de ingeniería de software agéntica](../docs/metodologia/metodologia.md)
 - [Arquitectura 4+1](docs/architecture/arquitectura.md)
 - [Glosario de dominio](docs/domain/GLOSSARY.md)
 - [Spec del refactor académico](docs/specs/refactor-academico.md)

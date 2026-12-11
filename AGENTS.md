@@ -5,10 +5,10 @@
 
 ## Estructura
 
-- `evaluaciones/E2/` — app activa (Empleados, Tkinter+SQLite): su propio
+- `sistema-gestion-empleados/` — app activa (Empleados, Tkinter+SQLite): su propio
   `AGENTS.md`, README, `docs/` (tickets T-001…T-008, ADRs 0001–0004) y tests.
-- `evaluaciones/E3/` — snapshot histórico (Empleados+indicadores, MySQL/auth).
-- `evaluaciones/E4/` — snapshot histórico en equipo (viajes, MySQL).
+- `gestion-empleados-indicadores/` — snapshot histórico (Empleados+indicadores, MySQL/auth).
+- `agencia-de-viajes/` — snapshot histórico en equipo (viajes, MySQL).
 
 Cada evaluación es independiente: dependencias, ejecución y hasta estilo
 propios. No se comparte código entre carpetas ni se refactorizan los
@@ -22,7 +22,7 @@ snapshots E3/E4 salvo ticket explícito. E2 es la única con desarrollo activo.
 
 ## Comandos
 
-- E2: `cd evaluaciones/E2 && python3 app.py` · tests: `python3 -m pytest -q`
-  desde la raíz (configurado a la suite de E2) o desde `evaluaciones/E2/`
+- E2: `cd sistema-gestion-empleados && python3 app.py` · tests: `python3 -m pytest -q`
+  desde la raíz (configurado a la suite de E2) o desde `sistema-gestion-empleados/`
   con `~/.venvs/poo-e2/bin/python -m pytest -q`.
 - Commits solo a pedido explícito de Samuel, conventional en español.

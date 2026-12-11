@@ -7,4 +7,4 @@ dependencies = []
 
 [tool.pytest.ini_options]
 # Desde la raiz solo se corre la suite activa (E2). E3/E4 son snapshots.
-testpaths = ["evaluaciones/E2/tests"]
+testpaths = ["sistema-gestion-empleados/tests"]

@@ -1,32 +1,34 @@
 # POO — Programación Orientada a Objetos
 
-Monorepo académico de la asignatura POO. Agrupa las evaluaciones como
-proyectos independientes y ejecutables; cada carpeta tiene su propio
-README, dependencias y forma de ejecución. Decisión en
-[`docs/adr/0005-monorepo-poo.md`](docs/adr/0005-monorepo-poo.md).
+Monorepo académico de la asignatura POO. Dentro del repo, cada proyecto vive
+en una carpeta **con el nombre de su app** (no con el código de la
+evaluación). Esta tabla es el mapa: qué evaluación corresponde a cada app.
 
-| Evaluación | Sistema | Stack | Estado |
-|---|---|---|---|
-| [E2](evaluaciones/E2/README.md) | Sistema de Gestión de Empleados | Tkinter + SQLite (solo stdlib) | Refactorizada, con tests — es la app activa |
-| [E3](evaluaciones/E3/README.md) | Gestión de empleados e indicadores, con auth | Tkinter + MySQL + APIs de indicadores | Snapshot histórico |
-| [E4](evaluaciones/E4/README.md) | Destinos, paquetes y reservas de viaje | Tkinter + MySQL | Snapshot histórico, trabajo en equipo |
+| Evaluación | App (carpeta en este repo) | Sistema | Stack | Estado |
+|---|---|---|---|---|
+| **E2** | [`sistema-gestion-empleados/`](sistema-gestion-empleados/README.md) | Sistema de Gestión de Empleados: empleados, departamentos, proyectos, informes, administradores y registros de tiempo | Tkinter + SQLite (solo stdlib) | **App activa**: refactorizada, con tests |
+| **E3** | [`gestion-empleados-indicadores/`](gestion-empleados-indicadores/README.md) | Gestión de Empleados e Indicadores: empleados/proyectos con auth, indicadores económicos y backend MySQL | Tkinter + MySQL + APIs de indicadores | Snapshot histórico |
+| **E4** | [`agencia-de-viajes/`](agencia-de-viajes/README.md) | Sistema de Gestión de Agencia de Viajes: destinos, paquetes, reservas y usuarios (trabajo en equipo) | Tkinter + MySQL | Snapshot histórico |
 
-## Ejecutar cada evaluación
+> La carpeta se llama como la app; la **evaluación** que representa cada una
+> está en la primera columna y en el README de cada carpeta.
 
-Cada proyecto se corre desde su carpeta; revisa su README para requisitos:
+## Ejecutar cada app
+
+Cada app se corre desde su carpeta; revisa su README para requisitos:
 
 ```bash
-cd evaluaciones/E2 && python3 app.py   # sin dependencias pip
+cd sistema-gestion-empleados && python3 app.py   # E2, sin dependencias pip
 ```
 
-Los snapshots E3/E4 necesitan su configuración local (`.env` / `config.json`
+Las apps E3 y E4 necesitan su configuración local (`.env` / `config.json`
 desde los `.example` versionados) y un MySQL propio: ver sus README.
 
 ## Tests (E2)
 
 ```bash
 python3 -m pytest -q        # desde la raiz: solo corre la suite de E2
-# o dentro de evaluaciones/E2 con su venv de desarrollo
+# o dentro de sistema-gestion-empleados/ con su venv de desarrollo
 ```
 
 ## Notas de seguridad
@@ -37,11 +39,15 @@ en los repos originales públicos deben rotarse en origen.
 
 ## Historia
 
-Los repos originales siguen públicos como archivo histórico:
+Los repos originales por evaluación siguen públicos como archivo histórico:
 [`dozelix/POO-E2`](https://github.com/dozelix/POO-E2),
 [`dozelix/POO-E3`](https://github.com/dozelix/POO-E3) y
 [`dozelix/POO-E4`](https://github.com/dozelix/POO-E4).
 Este repo (`dozelix/POO`) es desde ahora la única dirección del curso.
+La decisión de consolidar está en
+[`docs/adr/0005-monorepo-poo.md`](docs/adr/0005-monorepo-poo.md) y el cambio
+de nombres de carpeta en
+[`docs/adr/0006-apps-por-nombre.md`](docs/adr/0006-apps-por-nombre.md).
 
 ## Metodología
 

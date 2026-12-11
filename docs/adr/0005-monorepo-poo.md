@@ -1,6 +1,8 @@
 # ADR-0005 — Monorepo POO con las evaluaciones E2, E3 y E4
 
-- Estado: aceptado (2026-12-11, decisión de Samuel)
+- Estado: aceptado (2026-12-11, decisión de Samuel). La estructura de
+  carpetas `evaluaciones/E*` fue reemplazada por ADR-0006 (carpetas por
+  nombre de app); el resto sigue vigente.
 
 ## Contexto
 

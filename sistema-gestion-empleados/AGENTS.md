@@ -1,7 +1,7 @@
 # AGENTS.md — POO · Evaluación 2
 
 > Normas del proyecto. Las generales viven en `~/.config/opencode/AGENTS.md`.
-> Parte del monorepo `POO` (ver `../../AGENTS.md`): esta carpeta es la app
+> Parte del monorepo `POO` (ver `../AGENTS.md`): esta carpeta es la app
 > activa. Material académico en español para estudiantes que consultan el repo.
 
 ## Stack real
@@ -19,7 +19,7 @@ Se aplica **ingeniería de software agéntica**: la misma metodología
 cada slice) ejecutada con agentes — Saulo como principal orquesta y delega
 paquetes por ticket a subagentes (`explore`, `general`, `build`, `plan`) o
 ejecuta directo. **Sin TDD en este repo** (decisión de Samuel, 2026-12-11).
-Detalle en `../../docs/metodologia/metodologia.md` (raíz del monorepo).
+Detalle en `../docs/metodologia/metodologia.md` (raíz del monorepo).
 Regla de oro: **ningún cambio de código sin ticket en `docs/tickets/` y sin seam de test acordado**.
 
 ## Estructura (objetivo del refactor)
@@ -34,5 +34,5 @@ Regla de oro: **ningún cambio de código sin ticket en `docs/tickets/` y sin se
 - Identificadores en **inglés** (PEP8); textos de UI, mensajes y docs en español
 - El esquema SQLite conserva nombres de tablas/columnas del código original:
   una BD antigua debe seguir funcionando sin migración (ADR-0004)
-- Ejecutar con `python3 app.py` desde esta carpeta (`cd evaluaciones/E2` desde la raíz del monorepo); la BD se crea junto a `app.py`, dentro de esta carpeta
+- Ejecutar con `python3 app.py` desde esta carpeta (`cd sistema-gestion-empleados` desde la raíz del monorepo); la BD se crea junto a `app.py`, dentro de esta carpeta
 - Commits solo a pedido explícito de Samuel, conventional commits en español

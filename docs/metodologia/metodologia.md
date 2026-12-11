@@ -42,11 +42,11 @@ poder leerse como ejemplo del proceso, no solo como resultado.
 |---|---|
 | `docs/metodologia/` | Este documento (raíz del monorepo): método de trabajo |
 | `docs/adr/` | Decisiones del monorepo (ADR-0005 en adelante) |
-| `evaluaciones/E2/docs/architecture/` | Arquitectura 4+1 de la app activa |
-| `evaluaciones/E2/docs/domain/GLOSSARY.md` | Glosario de dominio español ↔ inglés |
-| `evaluaciones/E2/docs/adr/` | Decisiones de arquitectura de E2 (0001–0004) |
-| `evaluaciones/E2/docs/specs/` | Historias de usuario y criterios de aceptación |
-| `evaluaciones/E2/docs/tickets/` | Slices verticales: contrato de cada cambio |
+| `sistema-gestion-empleados/docs/architecture/` | Arquitectura 4+1 de la app activa |
+| `sistema-gestion-empleados/docs/domain/GLOSSARY.md` | Glosario de dominio español ↔ inglés |
+| `sistema-gestion-empleados/docs/adr/` | Decisiones de arquitectura de E2 (0001–0004) |
+| `sistema-gestion-empleados/docs/specs/` | Historias de usuario y criterios de aceptación |
+| `sistema-gestion-empleados/docs/tickets/` | Slices verticales: contrato de cada cambio |
 
 ## Flujo por ticket
 
