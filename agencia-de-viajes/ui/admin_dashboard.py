@@ -1,7 +1,6 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from database import crear_conexion
 
 
 class AdminDashboard(tk.Frame):
@@ -57,64 +56,26 @@ class AdminDashboard(tk.Frame):
     def cargar_reservas(self, filtro_correo=None):
         for i in self.tree.get_children():
             self.tree.delete(i)
-            
-        conn = crear_conexion()
-        if not conn: return
-        cursor = conn.cursor()
-        try:
-            query = """
-                SELECT r.id, u.correo, 
-                       COALESCE(d.nombre, p.nombre) as item,
-                       CASE WHEN r.destino_id IS NOT NULL THEN 'Destino' ELSE 'Paquete' END as tipo,
-                       r.fecha_reserva, r.cantidad_personas, r.fecha_creacion
-                FROM reservas r
-                JOIN usuarios u ON r.usuario_id = u.id
-                LEFT JOIN destinos d ON r.destino_id = d.id
-                LEFT JOIN paquetes p ON r.paquete_id = p.id
-            """
-            
-            if filtro_correo:
-                query += " WHERE u.correo LIKE %s"
-                params = (f"%{filtro_correo}%",)
-            else:
-                params = ()
-            
-            query += " ORDER BY r.id DESC"
-            
-            cursor.execute(query, params)
-            for row in cursor.fetchall():
-                self.tree.insert('', 'end', values=row)
-        except Exception as e:
-            messagebox.showerror("Error", f"No se pudieron cargar las reservas: {e}")
-        finally:
-            cursor.close()
-            conn.close()
+
+        # Sin SQL en la UI: el servicio/repositorio resuelven la consulta.
+        for row in self.controller.reserva_service.listar_reservas_globales(filtro_correo):
+            self.tree.insert('', 'end', values=row)
 
     def eliminar_reserva(self):
         selected = self.tree.focus()
         if not selected:
             messagebox.showwarning("Atención", "Selecciona una reserva para eliminar.")
             return
-        
+
         reserva_id = self.tree.item(selected, 'values')[0]
         confirm = messagebox.askyesno("Confirmar", f"¿Estás seguro de eliminar la reserva ID {reserva_id}?\nEsta acción es irreversible.")
-        
+
         if confirm:
-            conn = crear_conexion()
-            if conn is None:
-                messagebox.showerror("Error", "Sin conexión a la base de datos.")
-                return
-            cursor = conn.cursor()
-            try:
-                cursor.execute("DELETE FROM reservas WHERE id = %s", (reserva_id,))
-                conn.commit()
+            if self.controller.reserva_service.eliminar_reserva(reserva_id):
                 messagebox.showinfo("Éxito", "Reserva eliminada.")
                 self.cargar_reservas()
-            except Exception as e:
-                messagebox.showerror("Error", f"Error al eliminar: {e}")
-            finally:
-                cursor.close()
-                conn.close()
+            else:
+                messagebox.showerror("Error", "No se pudo eliminar la reserva. Revisa la consola para más detalle.")
 
     def editar_reserva(self):
         selected = self.tree.focus()
@@ -137,26 +98,14 @@ class AdminDashboard(tk.Frame):
         pax_entry.pack(pady=5)
         
         def guardar_cambios():
-            nuevo_pax = pax_entry.get()
-            if not nuevo_pax.isdigit() or int(nuevo_pax) < 1:
-                messagebox.showerror("Error", "Ingresa un número válido.")
+            exito, mensaje = self.controller.reserva_service.actualizar_cantidad_reserva(
+                reserva_id, pax_entry.get()
+            )
+            if not exito:
+                messagebox.showerror("Error", mensaje)
                 return
-                
-            conn = crear_conexion()
-            if conn is None:
-                messagebox.showerror("Error", "Sin conexión a la base de datos.")
-                return
-            cursor = conn.cursor()
-            try:
-                cursor.execute("UPDATE reservas SET cantidad_personas = %s WHERE id = %s", (nuevo_pax, reserva_id))
-                conn.commit()
-                messagebox.showinfo("Éxito", "Reserva actualizada.")
-                edit_win.destroy()
-                self.cargar_reservas()
-            except Exception as e:
-                messagebox.showerror("Error", f"Error al actualizar: {e}")
-            finally:
-                cursor.close()
-                conn.close()
-                
+            messagebox.showinfo("Éxito", mensaje)
+            edit_win.destroy()
+            self.cargar_reservas()
+
         ttk.Button(edit_win, text="Guardar", command=guardar_cambios).pack(pady=10)

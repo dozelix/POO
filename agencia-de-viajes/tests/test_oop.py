@@ -179,6 +179,28 @@ class FakeConn:
         pass
 
 
+class FakeAdminRepo:
+    def __init__(self):
+        self.actualizacion = None
+
+    def actualizar_cantidad_personas(self, reserva_id, cantidad):
+        self.actualizacion = (reserva_id, cantidad)
+        return True
+
+
+def test_reserva_service_admin_valida_cantidad():
+    fake = FakeAdminRepo()
+    service = ReservaService(fake)
+
+    for invalida in ("abc", "0", "-2", ""):
+        ok, _mensaje = service.actualizar_cantidad_reserva(5, invalida)
+        assert ok is False and fake.actualizacion is None
+
+    ok, mensaje = service.actualizar_cantidad_reserva(5, "3")
+    assert ok is True and mensaje == "Reserva actualizada."
+    assert fake.actualizacion == (5, 3)
+
+
 def test_reservas_repo_paquete_inexistente_no_explota(monkeypatch):
     fake_conn = FakeConn()
     monkeypatch.setattr("database.crear_conexion", lambda: fake_conn)

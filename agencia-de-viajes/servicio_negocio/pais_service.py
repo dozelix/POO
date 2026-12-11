@@ -2,7 +2,7 @@ import logging
 
 import requests
 from io import BytesIO
-from PIL import Image, ImageTk
+from PIL import Image
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +76,8 @@ class PaisService:
     def obtener_info_pais(self, nombre_pais):
         """
         Busca información detallada de un país.
-        Retorna: (Exito, Texto_Info, Imagen_Bandera_Tk)
+        Retorna: (Exito, Texto_Info, Imagen_PIL_o_None). La UI convierte
+        la imagen a PhotoImage (este servicio no conoce Tk).
         """
         # Correcciones ES->EN para nombres que la API no entiende en espanol abreviado
         busqueda = self.nombre_para_busqueda(nombre_pais)
@@ -107,8 +108,8 @@ class PaisService:
                 poblacion = data.get('population', 0)
                 region = data.get('region', 'N/A')
                 
-                # --- Obtener Bandera ---
-                bandera_tk = None
+                # --- Obtener Bandera (PIL; la UI la convierte a PhotoImage) ---
+                bandera_pil = None
                 flag_url = data.get('flags', {}).get('png')
                 if flag_url:
                     try:
@@ -120,8 +121,7 @@ class PaisService:
                             base_width = 150
                             w_percent = (base_width / float(pil_img.size[0]))
                             h_size = int((float(pil_img.size[1]) * float(w_percent)))
-                            pil_img = pil_img.resize((base_width, h_size), Image.Resampling.LANCZOS)
-                            bandera_tk = ImageTk.PhotoImage(pil_img)
+                            bandera_pil = pil_img.resize((base_width, h_size), Image.Resampling.LANCZOS)
                     except Exception:
                         pass # Si falla la imagen, no rompemos el flujo, solo no se muestra
 
@@ -132,7 +132,7 @@ class PaisService:
                     f"Región: {region}\n"
                     f"Población: {poblacion:,.0f} habs."
                 )
-                return True, info, bandera_tk
+                return True, info, bandera_pil
             else:
                 logger.error("Error API Paises: %s para %s", response.status_code, busqueda)
                 return False, "Información no disponible.", None

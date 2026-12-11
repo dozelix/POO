@@ -40,6 +40,10 @@ class UsuarioService:
         else:
             return None, "Contraseña incorrecta."
 
+    def obtener_rol(self, usuario_id):
+        """Rol del usuario autenticado ('admin' / 'cliente')."""
+        return self.repo.obtener_rol_por_id(usuario_id)
+
     # --- Lógica de Negocio (Registro) ---
     def registrar_usuario_nuevo(self, username, password_plana, nombre, apellido, correo):
         """

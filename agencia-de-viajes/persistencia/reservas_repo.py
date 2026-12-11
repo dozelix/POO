@@ -73,6 +73,58 @@ class ReservasRepository(BaseRepository):
                 logger.error("Error al crear reserva de destino: %s", e)
                 return False, f"Error al guardar reserva: {e}"
 
+    def listar_reservas_globales(self, filtro_correo=None):
+        """Todas las reservas con correo/item/tipo, para el panel admin."""
+        with self._db() as (conn, cursor):
+            if conn is None:
+                return []
+            try:
+                query = """
+                    SELECT r.id, u.correo,
+                           COALESCE(d.nombre, p.nombre) as item,
+                           CASE WHEN r.destino_id IS NOT NULL THEN 'Destino' ELSE 'Paquete' END as tipo,
+                           r.fecha_reserva, r.cantidad_personas, r.fecha_creacion
+                    FROM reservas r
+                    JOIN usuarios u ON r.usuario_id = u.id
+                    LEFT JOIN destinos d ON r.destino_id = d.id
+                    LEFT JOIN paquetes p ON r.paquete_id = p.id
+                """
+                if filtro_correo:
+                    query += " WHERE u.correo LIKE %s"
+                    params = (f"%{filtro_correo}%",)
+                else:
+                    params = ()
+                cursor.execute(query + " ORDER BY r.id DESC", params)
+                return cursor.fetchall()
+            except mysql.connector.Error as e:
+                logger.error("Error al listar reservas globales: %s", e)
+                return []
+
+    def eliminar_reserva(self, reserva_id):
+        with self._db() as (conn, cursor):
+            if conn is None:
+                return False
+            try:
+                cursor.execute("DELETE FROM reservas WHERE id = %s", (reserva_id,))
+                return cursor.rowcount > 0
+            except mysql.connector.Error as e:
+                logger.error("Error al eliminar la reserva %s: %s", reserva_id, e)
+                return False
+
+    def actualizar_cantidad_personas(self, reserva_id, cantidad):
+        with self._db() as (conn, cursor):
+            if conn is None:
+                return False
+            try:
+                cursor.execute(
+                    "UPDATE reservas SET cantidad_personas = %s WHERE id = %s",
+                    (cantidad, reserva_id),
+                )
+                return cursor.rowcount > 0
+            except mysql.connector.Error as e:
+                logger.error("Error al actualizar la reserva %s: %s", reserva_id, e)
+                return False
+
     def obtener_reservas_por_usuario(self, usuario_id):
         """Obtiene el historial de reservas de un usuario con detalles."""
         with self._db(dictionary=True) as (conn, cursor):

@@ -1,9 +1,6 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from database import crear_conexion
-
-
 class LoginPage(tk.Frame):
     def __init__(self, parent, controller):
         super().__init__(parent)
@@ -36,19 +33,8 @@ class LoginPage(tk.Frame):
         if usuario:
             self.controller.current_user = usuario
             
-            # Verificar rol (Consulta directa para asegurar)
-            conn = crear_conexion()
-            if conn is None:
-                messagebox.showerror("Error", "Sin conexión a la base de datos. Inténtalo de nuevo.")
-                return
-            cursor = conn.cursor()
-            try:
-                cursor.execute("SELECT rol FROM usuarios WHERE id = %s", (usuario.id,))
-                res = cursor.fetchone()
-                rol = res[0] if res else 'cliente'
-            finally:
-                cursor.close()
-                conn.close()
+            # Rol via servicio (sin SQL en la UI)
+            rol = self.controller.usuario_service.obtener_rol(usuario.id)
 
             if rol == 'admin':
                 self.controller.show_frame("admin")

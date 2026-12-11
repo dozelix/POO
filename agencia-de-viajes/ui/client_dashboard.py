@@ -1,6 +1,8 @@
 import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
+
+from PIL import ImageTk
 from ui.theme import ACCENT_COLOR, INFO_BG, BUTTON_FONT, ITALIC_FONT
 
 
@@ -197,9 +199,11 @@ class ClientDashboard(tk.Frame):
         
         def actualizar_ui():
             if exito:
+                # El servicio devuelve la imagen PIL; aqui se crea el PhotoImage de Tk.
+                imagen_tk = ImageTk.PhotoImage(bandera) if bandera is not None else ""
                 # compound='bottom' pone la imagen debajo del texto
-                self.info_pais_label.config(text=info, image=bandera, compound='bottom')
-                self.info_pais_label.image = bandera # Guardar referencia para evitar Garbage Collection
+                self.info_pais_label.config(text=info, image=imagen_tk, compound='bottom')
+                self.info_pais_label.image = imagen_tk # Guardar referencia para evitar Garbage Collection
             else:
                 self.info_pais_label.config(text=f"No hay datos para:\n{pais}", image='')
         

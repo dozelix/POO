@@ -37,6 +37,21 @@ class UsuarioRepository(BaseRepository):
                 logger.error("Error al obtener usuario: %s", e)
                 return None
 
+    def obtener_rol_por_id(self, usuario_id):
+        """Rol del usuario (para el login); 'cliente' por defecto."""
+        with self._db() as (conn, cursor):
+            if conn is None:
+                return "cliente"
+            try:
+                cursor.execute(
+                    "SELECT rol FROM usuarios WHERE id = %s", (usuario_id,)
+                )
+                res = cursor.fetchone()
+                return res[0] if res else "cliente"
+            except mysql.connector.Error as e:
+                logger.error("Error al obtener el rol de %s: %s", usuario_id, e)
+                return "cliente"
+
     def actualizar_password_hash(self, usuario_id, nuevo_hash):
         """Actualiza el hash de un usuario (upgrade PBKDF2 desde el legado)."""
         with self._db() as (conn, cursor):
@@ -58,8 +73,12 @@ class UsuarioRepository(BaseRepository):
             if conn is None:
                 return False, "Error de conexión a la base de datos."
             try:
-                # 1. Verificar si el usuario ya existe (regla de unicidad)
-                if self.obtener_usuario_por_username(usuario.username):
+                # 1. Verificar unicidad con la misma conexion abierta
+                cursor.execute(
+                    "SELECT id FROM usuarios WHERE username = %s",
+                    (usuario.username,),
+                )
+                if cursor.fetchone():
                     return False, "El nombre de usuario ya está registrado."
 
                 # 2. Insertar el nuevo usuario (el hash viene del servicio)
