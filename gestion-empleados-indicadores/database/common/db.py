@@ -6,12 +6,9 @@ Utiliza la configuración de la base de datos (DB_CONFIG).
 import mysql.connector
 from mysql.connector import Error
 import logging
-import logging.config
-from config import DB_CONFIG, LOGGING_CONFIG
+from config import DB_CONFIG
 from typing import List, Optional, Tuple
 
-# Configuración del logging
-logging.config.dictConfig(LOGGING_CONFIG)
 logger = logging.getLogger(__name__)
 
 class BaseDAO:

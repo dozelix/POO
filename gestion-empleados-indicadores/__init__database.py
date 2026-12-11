@@ -1,15 +1,31 @@
 """
 Inicializar la base de datos automáticamente.
 """
+import logging
+import re
+
+import bcrypt
 import mysql.connector
 from mysql.connector import Error
-import logging
+
 import config
+from seed_data import DEPARTMENTS, DEMO_EMPLOYEES, DEMO_PROJECTS
 
 DB_CONFIG = config.DB_CONFIG
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
 logger = logging.getLogger(__name__)
+
+# Los nombres de BD/usuario van interpolados en DDL (no admiten parametros):
+# solo se aceptan identificadores simples, sin espacios ni puntuacion rara.
+_SQL_ID_RE = re.compile(r"^[A-Za-z0-9_]+$")
+_SQL_USER_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
+
+
+def _literal_sql(valor):
+    """Escapa un valor como literal string SQL entrecomillado."""
+    texto = str(valor or "").replace("\\", "\\\\").replace("'", "\\'")
+    return f"'{texto}'"
 
 
 def _connect_with_app_user():
@@ -24,8 +40,10 @@ def _connect_with_app_user():
 def setup_database():
     """Crear BD y usuario (BD primero, luego usuario con root)."""
     # Si ya podemos conectar con el usuario de la app, nada que hacer
-    if _connect_with_app_user():
+    conn_existente = _connect_with_app_user()
+    if conn_existente:
         logger.info(f"✓ Usuario '{DB_CONFIG['user']}' conectado.")
+        conn_existente.close()
         return True
 
     logger.info(f"Creando base de datos y usuario para '{DB_CONFIG['user']}'...")
@@ -34,10 +52,14 @@ def setup_database():
     user = DB_CONFIG.get('user')
     pwd = DB_CONFIG.get('password')
 
+    if not _SQL_ID_RE.fullmatch(str(db or "")) or not _SQL_USER_RE.fullmatch(str(user or "")):
+        logger.error(f"Nombre de BD/usuario invalido en la configuracion: {db!r} / {user!r}")
+        return False
+
     statements = [
         f"CREATE DATABASE IF NOT EXISTS {db} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;",
-        f"CREATE USER IF NOT EXISTS '{user}'@'localhost' IDENTIFIED BY '{pwd}';",
-        f"GRANT ALL PRIVILEGES ON {db}.* TO '{user}'@'localhost';",
+        f"CREATE USER IF NOT EXISTS {_literal_sql(user)}@'localhost' IDENTIFIED BY {_literal_sql(pwd)};",
+        f"GRANT ALL PRIVILEGES ON {db}.* TO {_literal_sql(user)}@'localhost';",
         "FLUSH PRIVILEGES;"
     ]
 
@@ -68,7 +90,6 @@ def create_tables():
     try:
         conn = mysql.connector.connect(**DB_CONFIG)
         cursor = conn.cursor()
-        db = DB_CONFIG.get('database')
 
         # TABLA: departments
         cursor.execute('''
@@ -111,9 +132,8 @@ def create_tables():
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ''')
 
-        cursor.execute("DROP TABLE IF EXISTS economic_indicators")
         cursor.execute('''
-            CREATE TABLE economic_indicators (
+            CREATE TABLE IF NOT EXISTS economic_indicators (
                 indicator_id INT AUTO_INCREMENT PRIMARY KEY,
                 nombre_indicador VARCHAR(100) NOT NULL,
                 fecha_valor DATE,
@@ -145,8 +165,6 @@ def create_tables():
 def insert_demo_data():
     """Insertar datos de demo: 10 empleados y 5 proyectos."""
     try:
-        import bcrypt
-        
         conn = mysql.connector.connect(**DB_CONFIG)
         cursor = conn.cursor()
 
@@ -158,24 +176,13 @@ def insert_demo_data():
             conn.close()
             return True
 
-        # Crear departamentos
-        departments = ['Tecnología', 'Recursos Humanos', 'Ventas', 'Finanzas']
+        # Crear departamentos (datos demo en seed_data.py)
+        departments = DEPARTMENTS
         for dept in departments:
             cursor.execute("INSERT INTO departments (name) VALUES (%s)", (dept,))
 
         # Crear 10 empleados (incluyendo admin y beel)
-        employees_data = [
-            ('admin', 'admin1234', 'admin', 'Tecnología'),
-            ('beel', '12345678', 'employee', 'Tecnología'),
-            ('juan_perez', 'password123', 'employee', 'Ventas'),
-            ('maria_garcia', 'password123', 'employee', 'Tecnología'),
-            ('carlos_lopez', 'password123', 'employee', 'Tecnología'),
-            ('ana_silva', 'password123', 'employee', 'Recursos Humanos'),
-            ('luis_diaz', 'password123', 'employee', 'Finanzas'),
-            ('sophia_chen', 'password123', 'employee', 'Ventas'),
-            ('diego_torres', 'password123', 'employee', 'Tecnología'),
-            ('fernando_ruiz', 'password123', 'employee', 'Finanzas'),
-        ]
+        employees_data = DEMO_EMPLOYEES
 
         employee_ids = {}
         for username, password, rol, dept_name in employees_data:
@@ -197,13 +204,7 @@ def insert_demo_data():
             employee_ids[username] = emp_id
 
         # Crear 5 proyectos (1:N - cada uno asignado a un empleado)
-        projects_data = [
-            ('beel', 'Desarrollo de API REST', 'Crear API REST para gestión de inventario', '2025-12-31', 'Planning'),
-            ('maria_garcia', 'Migración a Cloud', 'Migrar infraestructura a AWS', '2025-11-30', 'Planning'),
-            ('carlos_lopez', 'Sistema de Reportes', 'Implementar sistema de reportes avanzados', '2026-01-31', 'Planning'),
-            ('diego_torres', 'Actualización de Seguridad', 'Auditoría y mejora de seguridad', '2025-12-15', 'Planning'),
-            ('juan_perez', 'App Móvil - Cliente', 'Desarrollar aplicación móvil para cliente', '2026-02-28', 'Planning'),
-        ]
+        projects_data = DEMO_PROJECTS
 
         for username, title, description, due_date, status in projects_data:
             emp_id = employee_ids.get(username)

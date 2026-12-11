@@ -13,8 +13,10 @@ consolidación; no recibe mantenimiento en este monorepo.
   (nombres exactos de variables, valores vacíos) y levanta un MySQL local.
   Dependencias en `requirements.txt`; entry point `main.py`.
 - Las credenciales que estuvieron en el repo original público deben rotarse.
-- **Refactor OOP/auditoría (T-009)**: los 6 módulos frontend sin uso viven
-  en `frontend/historico/` (nota ahí mismo); fuera imports muertos, el
+- **Refactor OOP/auditoría (T-009/T-014)**: fuera los 6 módulos frontend
+  sin uso (movidos a `historico/` en T-009 y eliminados en T-014, junto a
+  las clases base muertas de `common/ui.py`); datos demo en `seed_data.py`;
+  fuera imports muertos, el
   método `_save_indicator` que fingía guardar, las bitácoras de raíz con
   la contraseña literal, y `str(e)` crudo en `messagebox`. Paleta/fuentes
   en `frontend/common/ui.py`; si la BD no inicializa, la app avisa con un

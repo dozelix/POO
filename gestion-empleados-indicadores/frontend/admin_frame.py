@@ -301,8 +301,8 @@ class AdminFrame(tk.Frame):
                     messagebox.showerror("Error", "Las contraseñas no coinciden.")
                     return
                 
-                if len(pwd1) < 6:
-                    messagebox.showerror("Error", "La contraseña debe tener al menos 6 caracteres.")
+                if len(pwd1) < 8:
+                    messagebox.showerror("Error", "La contraseña debe tener al menos 8 caracteres.")
                     return
                 
                 # Hash de la contraseña
