@@ -3,6 +3,9 @@
 - Estado: aceptado (2026-12-11, decisión de Samuel). La estructura de
   carpetas `evaluaciones/E*` fue reemplazada por ADR-0006 (carpetas por
   nombre de app); el resto sigue vigente.
+- Nota posterior (2026-12-11): las tres apps están **activas** y reciben
+  mantenimiento; donde este ADR dice «snapshot» describe el estado al
+  consolidar y ya no aplica (ver T-009…T-014).
 
 ## Contexto
 

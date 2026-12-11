@@ -15,9 +15,11 @@ correspondencia con la evaluación quede explícita en el README raíz.
 
 | Carpeta (app) | Evaluación |
 |---|---|
-| `sistema-gestion-empleados/` | E2 (app activa) |
-| `gestion-empleados-indicadores/` | E3 (snapshot) |
-| `agencia-de-viajes/` | E4 (snapshot) |
+| `sistema-gestion-empleados/` | E2 |
+| `gestion-empleados-indicadores/` | E3 |
+| `agencia-de-viajes/` | E4 |
+
+Las tres apps están activas y reciben mantenimiento (ninguna es snapshot).
 
 El README raíz lleva la tabla Evaluación ↔ App como primera referencia.
 Cada carpeta conserva su README con su evaluación en el título.

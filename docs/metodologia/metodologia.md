@@ -42,7 +42,7 @@ poder leerse como ejemplo del proceso, no solo como resultado.
 |---|---|
 | `docs/metodologia/` | Este documento (raíz del monorepo): método de trabajo |
 | `docs/adr/` | Decisiones del monorepo (ADR-0005 en adelante) |
-| `sistema-gestion-empleados/docs/architecture/` | Arquitectura 4+1 de la app activa |
+| `sistema-gestion-empleados/docs/architecture/` | Arquitectura 4+1 de la app E2 |
 | `sistema-gestion-empleados/docs/domain/GLOSSARY.md` | Glosario de dominio español ↔ inglés |
 | `sistema-gestion-empleados/docs/adr/` | Decisiones de arquitectura de E2 (0001–0004) |
 | `sistema-gestion-empleados/docs/specs/` | Historias de usuario y criterios de aceptación |

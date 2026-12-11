@@ -1,8 +1,8 @@
 # AGENTS.md — POO · Evaluación 2
 
 > Normas del proyecto. Las generales viven en `~/.config/opencode/AGENTS.md`.
-> Parte del monorepo `POO` (ver `../AGENTS.md`): esta carpeta es la app
-> activa. Material académico en español para estudiantes que consultan el repo.
+> Parte del monorepo `POO` (ver `../AGENTS.md`): una de las tres apps activas.
+> Material académico en español para estudiantes que consultan el repo.
 
 ## Stack real
 

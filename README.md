@@ -1,55 +1,52 @@
 # POO — Programación Orientada a Objetos
 
-Monorepo académico de la asignatura POO. Dentro del repo, cada proyecto vive
-en una carpeta **con el nombre de su app** (no con el código de la
-evaluación). Esta tabla es el mapa: qué evaluación corresponde a cada app.
+Este repositorio reúne **tres aplicaciones de escritorio hechas en Python**
+durante la asignatura de Programación Orientada a Objetos. Cada carpeta es
+una aplicación completa e independiente, con su propio README que explica
+qué hace, cómo se configura y cómo se ejecuta.
 
-| Evaluación | App (carpeta en este repo) | Sistema | Stack | Estado |
-|---|---|---|---|---|
-| **E2** | [`sistema-gestion-empleados/`](sistema-gestion-empleados/README.md) | Sistema de Gestión de Empleados: empleados, departamentos, proyectos, informes, administradores y registros de tiempo | Tkinter + SQLite (solo stdlib) | **App activa**: refactorizada, con tests |
-| **E3** | [`gestion-empleados-indicadores/`](gestion-empleados-indicadores/README.md) | Gestión de Empleados e Indicadores: empleados/proyectos con auth, indicadores económicos y backend MySQL | Tkinter + MySQL + APIs de indicadores | Snapshot histórico |
-| **E4** | [`agencia-de-viajes/`](agencia-de-viajes/README.md) | Sistema de Gestión de Agencia de Viajes: destinos, paquetes, reservas y usuarios (trabajo en equipo) | Tkinter + MySQL | Snapshot histórico |
+| Evaluación | App (carpeta) | Qué es | Necesita para correr |
+|---|---|---|---|
+| **E2** | [`sistema-gestion-empleados/`](sistema-gestion-empleados/README.md) | Sistema de Gestión de Empleados: empleados, departamentos, proyectos, informes, administradores y registros de tiempo | Solo Python 3.10+ (la base SQLite se crea sola) |
+| **E3** | [`gestion-empleados-indicadores/`](gestion-empleados-indicadores/README.md) | Gestión de Empleados e Indicadores: empleados y proyectos con login por rol, indicadores económicos y backend MySQL | Python 3.10+ y un MySQL local |
+| **E4** | [`agencia-de-viajes/`](agencia-de-viajes/README.md) | Agencia de Viajes: destinos, paquetes turísticos, reservas y usuarios | Python 3.10+ y un MySQL local |
 
-> La carpeta se llama como la app; la **evaluación** que representa cada una
-> está en la primera columna y en el README de cada carpeta.
+> La carpeta se llama como la app; la primera columna indica a qué
+> evaluación corresponde cada una.
 
-## Ejecutar cada app
+## Requisitos comunes
 
-Cada app se corre desde su carpeta; revisa su README para requisitos:
+- **Python 3.10 o superior** y el paquete del sistema operativo que trae
+  Tkinter (en Arch Linux: `tk`; en Debian/Ubuntu: `python3-tk`). Tkinter
+  viene con Python: no se instala con pip.
+- Las apps E3 y E4 guardan los datos en **MySQL**: necesitas un servidor
+  MySQL local (por ejemplo, el de XAMPP) y completar su configuración como
+  explica el README de cada una. La E2 usa SQLite y no necesita nada más.
+
+## Cómo correr cada app
+
+Cada app se ejecuta desde su propia carpeta:
 
 ```bash
-cd sistema-gestion-empleados && python3 app.py   # E2, sin dependencias pip
+cd sistema-gestion-empleados && python3 app.py             # E2
+cd gestion-empleados-indicadores && python3 main.py        # E3 (ver su README)
+cd agencia-de-viajes && python3 app.py                     # E4 (ver su README)
 ```
 
-Las apps E3 y E4 necesitan su configuración local (`.env` / `config.json`
-desde los `.example` versionados) y un MySQL propio: ver sus README.
+En el primer arranque, las tres apps crean sus tablas y cargan datos de
+ejemplo automáticamente. Esos datos (empleados, usuarios, destinos) son
+**ficticios, pensados para practicar**: no son cuentas ni información real.
 
-## Tests (E2)
+## Tests
+
+Cada app incluye tests automatizados en su carpeta `tests/`:
 
 ```bash
-python3 -m pytest -q        # desde la raiz: solo corre la suite de E2
-# o dentro de sistema-gestion-empleados/ con su venv de desarrollo
+python3 -m pytest sistema-gestion-empleados/tests -q   # E2
+cd agencia-de-viajes && python -m pytest tests -q      # E4 (con su venv activo)
+cd gestion-empleados-indicadores && python -m pytest tests -q  # E3 (con su venv activo)
 ```
 
-## Notas de seguridad
-
-Los `.env` y `config.json` con credenciales de E3/E4 **no** se copiaron a
-este repo (solo `*.example` con placeholders). Las credenciales que vivieron
-en los repos originales públicos deben rotarse en origen.
-
-## Historia
-
-Los repos originales por evaluación siguen públicos como archivo histórico:
-[`dozelix/POO-E2`](https://github.com/dozelix/POO-E2),
-[`dozelix/POO-E3`](https://github.com/dozelix/POO-E3) y
-[`dozelix/POO-E4`](https://github.com/dozelix/POO-E4).
-Este repo (`dozelix/POO`) es desde ahora la única dirección del curso.
-La decisión de consolidar está en
-[`docs/adr/0005-monorepo-poo.md`](docs/adr/0005-monorepo-poo.md) y el cambio
-de nombres de carpeta en
-[`docs/adr/0006-apps-por-nombre.md`](docs/adr/0006-apps-por-nombre.md).
-
-## Metodología
-
-Ingeniería de software agéntica (spec → tickets → slices → review, sin TDD):
-[`docs/metodologia/metodologia.md`](docs/metodologia/metodologia.md).
+Para E3/E4 crea primero un entorno virtual e instala sus dependencias
+(`requirements.txt` de cada carpeta) además de `pytest`. Los tests no
+necesitan MySQL: usan datos y servicios de ejemplo.

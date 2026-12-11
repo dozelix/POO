@@ -1,7 +1,8 @@
 # Evaluación 2 — Sistema de Gestión de Empleados
 
-> Parte del monorepo [`POO`](../README.md). Esta carpeta es la app activa
-> del curso; E3 y E4 son snapshots históricos en `../gestion-empleados-indicadores` y `../agencia-de-viajes`.
+> Parte del monorepo [`POO`](../README.md). Es una de las tres apps activas
+> del curso; las otras dos viven en `../gestion-empleados-indicadores` (E3)
+> y `../agencia-de-viajes` (E4).
 
 Aplicación de escritorio (Tkinter + SQLite, solo biblioteca estándar de
 Python) para gestionar empleados, departamentos, proyectos, informes,
@@ -56,10 +57,7 @@ crea su propio repositorio.
 - El esquema SQLite conserva los nombres originales de tablas y columnas:
   una BD creada por la versión anterior sigue funcionando ([ADR-0004](docs/adr/0004-esquema-sqlite-preservado.md)).
 
-## Documentación de ingeniería
+## Documentación del proyecto
 
-- [Metodología de ingeniería de software agéntica](../docs/metodologia/metodologia.md)
 - [Arquitectura 4+1](docs/architecture/arquitectura.md)
 - [Glosario de dominio](docs/domain/GLOSSARY.md)
-- [Spec del refactor académico](docs/specs/refactor-academico.md)
-- [Tickets (T-001 … T-008)](docs/tickets/)

@@ -1,10 +1,11 @@
 [project]
 name = "poo"
 version = "1.0.0"
-description = "Monorepo academico POO: evaluaciones E2 (activa), E3 y E4 (snapshots)"
+description = "Monorepo academico POO: tres apps activas E2, E3 y E4"
 requires-python = ">=3.10"
 dependencies = []
 
 [tool.pytest.ini_options]
-# Desde la raiz solo se corre la suite activa (E2). E3/E4 son snapshots.
+# Desde la raiz corre solo la suite de E2 (stdlib). Las suites de E3/E4
+# se corren en su carpeta con su venv (requirements propios, ver README raiz).
 testpaths = ["sistema-gestion-empleados/tests"]
