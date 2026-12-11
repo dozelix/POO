@@ -1,4 +1,4 @@
-# Metodología de ingeniería de software — POO-E2
+# Metodología de ingeniería de software — POO (monorepo)
 
 Metodología adaptada de Matt Pocock (`to-spec`, `to-tickets`, `implement`,
 `code-review`, `domain-modeling`) y Dave Farley (small steps, always
@@ -40,12 +40,13 @@ poder leerse como ejemplo del proceso, no solo como resultado.
 
 | Carpeta | Contenido |
 |---|---|
-| `docs/metodologia/` | Este documento: método de trabajo |
-| `docs/architecture/` | Arquitectura 4+1 y diagramas de capas |
-| `docs/domain/GLOSSARY.md` | Glosario de dominio español ↔ inglés |
-| `docs/adr/` | Decisiones de arquitectura (0001 en adelante) |
-| `docs/specs/` | Historias de usuario y criterios de aceptación |
-| `docs/tickets/` | Slices verticales: contrato de cada cambio |
+| `docs/metodologia/` | Este documento (raíz del monorepo): método de trabajo |
+| `docs/adr/` | Decisiones del monorepo (ADR-0005 en adelante) |
+| `evaluaciones/E2/docs/architecture/` | Arquitectura 4+1 de la app activa |
+| `evaluaciones/E2/docs/domain/GLOSSARY.md` | Glosario de dominio español ↔ inglés |
+| `evaluaciones/E2/docs/adr/` | Decisiones de arquitectura de E2 (0001–0004) |
+| `evaluaciones/E2/docs/specs/` | Historias de usuario y criterios de aceptación |
+| `evaluaciones/E2/docs/tickets/` | Slices verticales: contrato de cada cambio |
 
 ## Flujo por ticket
 

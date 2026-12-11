@@ -1,0 +1,4 @@
+{
+  "MYSQL_CONFIG": {"host": "***", "user": "***", "password": "***", "database": "***"},
+  "OPENTRIPMAP_API_KEY": "***"
+}

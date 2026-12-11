@@ -1,38 +1,28 @@
-# AGENTS.md — POO-E2
+# AGENTS.md — POO (monorepo)
 
-> Normas del proyecto. Las generales viven en `~/.config/opencode/AGENTS.md`.
-> Este repo es material académico en español: los estudiantes lo consultan para
-> aprender POO. La claridad expositiva manda sobre la sofisticación.
+> Normas generales en `~/.config/opencode/AGENTS.md`. Metodología agéntica
+> (sin TDD) en `docs/metodologia/metodologia.md`.
 
-## Stack real
+## Estructura
 
-- Python 3.10+ · solo stdlib en runtime (`tkinter`, `sqlite3`)
-- Sin dependencias externas en runtime (ver `docs/adr/0003-...`)
-- Tests: `pytest`, solo desarrollo, en venv dedicado (nunca pip global, PEP 668):
-  `~/.venvs/poo-e2/bin/python -m pytest -q`
-- BD: SQLite en `gestion_empleados.db`, se crea sola al arrancar; **no se versiona**
+- `evaluaciones/E2/` — app activa (Empleados, Tkinter+SQLite): su propio
+  `AGENTS.md`, README, `docs/` (tickets T-001…T-008, ADRs 0001–0004) y tests.
+- `evaluaciones/E3/` — snapshot histórico (Empleados+indicadores, MySQL/auth).
+- `evaluaciones/E4/` — snapshot histórico en equipo (viajes, MySQL).
 
-## Metodología
+Cada evaluación es independiente: dependencias, ejecución y hasta estilo
+propios. No se comparte código entre carpetas ni se refactorizan los
+snapshots E3/E4 salvo ticket explícito. E2 es la única con desarrollo activo.
 
-Se aplica **ingeniería de software agéntica**: la misma metodología
-(slices verticales, caracterización inicial, tests de aceptación al cerrar
-cada slice) ejecutada con agentes — Saulo como principal orquesta y delega
-paquetes por ticket a subagentes (`explore`, `general`, `build`, `plan`) o
-ejecuta directo. **Sin TDD en este repo** (decisión de Samuel, 2026-12-11).
-Detalle en `docs/metodologia/metodologia.md`. Regla de oro: **ningún cambio
-de código sin ticket en `docs/tickets/` y sin seam de test acordado**.
+## Seguridad
 
-## Estructura (objetivo del refactor)
+- Nunca versionar `.env` ni `config.json` con credenciales (ver `.gitignore`
+  y `docs/adr/0005-monorepo-poo.md`); solo `*.example` con placeholders.
+- Si un snapshot necesita config real, se crea local desde su `.example`.
 
-- `app.py` — entry point (delega en `ui/main_window.py`, el composition root: DB, repositorios, servicios y ventana)
-- `domain/` entidades POO · `data/` persistencia SQLite · `services/` lógica
-  de negocio y validación · `utilities/` validaciones puras · `ui/` Tkinter
-- `tests/` caracterización y regresión
+## Comandos
 
-## Gotchas
-
-- Identificadores en **inglés** (PEP8); textos de UI, mensajes y docs en español
-- El esquema SQLite conserva nombres de tablas/columnas del código original:
-  una BD antigua debe seguir funcionando sin migración (ADR-0004)
-- Ejecutar con `python3 app.py` desde la raíz del repo
-- Commits solo a pedido explícito de Samuel, conventional commits en español
+- E2: `cd evaluaciones/E2 && python3 app.py` · tests: `python3 -m pytest -q`
+  desde la raíz (configurado a la suite de E2) o desde `evaluaciones/E2/`
+  con `~/.venvs/poo-e2/bin/python -m pytest -q`.
+- Commits solo a pedido explícito de Samuel, conventional en español.

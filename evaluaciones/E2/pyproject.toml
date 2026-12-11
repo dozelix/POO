@@ -1,0 +1,12 @@
+[project]
+name = "poo-e2"
+version = "2.0.0"
+description = "Gestion de empleados, departamentos, proyectos e informes (Tkinter + SQLite, solo stdlib)"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

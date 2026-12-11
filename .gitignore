@@ -1,5 +1,8 @@
 __pycache__/
 *.py[cod]
 *.db
+.env
+evaluaciones/E4/config.json
 .venv/
 .pytest_cache/
+*.log

@@ -1,12 +1,10 @@
 [project]
-name = "poo-e2"
-version = "2.0.0"
-description = "Gestion de empleados, departamentos, proyectos e informes (Tkinter + SQLite, solo stdlib)"
+name = "poo"
+version = "1.0.0"
+description = "Monorepo academico POO: evaluaciones E2 (activa), E3 y E4 (snapshots)"
 requires-python = ">=3.10"
 dependencies = []
 
-[dependency-groups]
-dev = ["pytest"]
-
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# Desde la raiz solo se corre la suite activa (E2). E3/E4 son snapshots.
+testpaths = ["evaluaciones/E2/tests"]

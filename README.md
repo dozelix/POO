@@ -1,61 +1,49 @@
-# POO-E2 — Gestión de empleados
+# POO — Programación Orientada a Objetos
 
-Aplicación de escritorio (Tkinter + SQLite, solo biblioteca estándar de
-Python) para gestionar empleados, departamentos, proyectos, informes,
-administradores y registros de tiempo. Es material académico: el código
-está organizado por capas para estudiar POO (herencia, polimorfismo,
-dataclasses, inyección de dependencias).
+Monorepo académico de la asignatura POO. Agrupa las evaluaciones como
+proyectos independientes y ejecutables; cada carpeta tiene su propio
+README, dependencias y forma de ejecución. Decisión en
+[`docs/adr/0005-monorepo-poo.md`](docs/adr/0005-monorepo-poo.md).
 
-## Ejecución
+| Evaluación | Sistema | Stack | Estado |
+|---|---|---|---|
+| [E2](evaluaciones/E2/README.md) | Sistema de Gestión de Empleados | Tkinter + SQLite (solo stdlib) | Refactorizada, con tests — es la app activa |
+| [E3](evaluaciones/E3/README.md) | Gestión de empleados e indicadores, con auth | Tkinter + MySQL + APIs de indicadores | Snapshot histórico |
+| [E4](evaluaciones/E4/README.md) | Destinos, paquetes y reservas de viaje | Tkinter + MySQL | Snapshot histórico, trabajo en equipo |
 
-Requiere Python 3.10+ con Tkinter (en Arch: paquete `tk`; en Debian/Ubuntu:
-`python3-tk`). No hay dependencias pip en runtime.
+## Ejecutar cada evaluación
 
-```bash
-python3 app.py
-```
-
-La base de datos `gestion_empleados.db` se crea sola junto a `app.py` si no
-existe (está en `.gitignore`: no se versiona).
-
-## Tests
+Cada proyecto se corre desde su carpeta; revisa su README para requisitos:
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install pytest
-.venv/bin/python -m pytest -q
+cd evaluaciones/E2 && python3 app.py   # sin dependencias pip
 ```
 
-## Estructura
+Los snapshots E3/E4 necesitan su configuración local (`.env` / `config.json`
+desde los `.example` versionados) y un MySQL propio: ver sus README.
 
-| Carpeta | Rol |
-|---|---|
-| `app.py` | Entry point |
-| `ui/` | Ventana Tkinter: `BaseForm` genérico + `EmployeeForm` |
-| `services/` | Lógica de negocio: valida, crea la entidad, delega persistencia |
-| `domain/` | Entidades POO (`Person` → `Employee`/`Administrator`, el resto dataclasses) |
-| `data/` | `Database` (SQLite) + un repositorio por entidad |
-| `utilities/` | Validaciones puras (`validation.py`) |
-| `tests/` | Tests de aceptación/regresión (pytest) |
-| `docs/` | Metodología, arquitectura 4+1, glosario, ADRs, specs y tickets |
+## Tests (E2)
 
-`ui/main_window.py` es el *composition root*: crea la `Database`, los
-repositorios y los servicios, y se los entrega a la UI. Ningún servicio
-crea su propio repositorio.
+```bash
+python3 -m pytest -q        # desde la raiz: solo corre la suite de E2
+# o dentro de evaluaciones/E2 con su venv de desarrollo
+```
 
-## Convenciones
+## Notas de seguridad
 
-- Identificadores en **inglés** estilo PEP8 (`EmployeeService`,
-  `add_employee`); textos de UI y mensajes en español. La equivalencia
-  está en [`docs/domain/GLOSSARY.md`](docs/domain/GLOSSARY.md).
-- Sin framework web ni ORM: drivers y widgets de la stdlib.
-- El esquema SQLite conserva los nombres originales de tablas y columnas:
-  una BD creada por la versión anterior sigue funcionando ([ADR-0004](docs/adr/0004-esquema-sqlite-preservado.md)).
+Los `.env` y `config.json` con credenciales de E3/E4 **no** se copiaron a
+este repo (solo `*.example` con placeholders). Las credenciales que vivieron
+en los repos originales públicos deben rotarse en origen.
 
-## Documentación de ingeniería
+## Historia
 
-- [Metodología de ingeniería de software agéntica](docs/metodologia/metodologia.md)
-- [Arquitectura 4+1](docs/architecture/arquitectura.md)
-- [Glosario de dominio](docs/domain/GLOSSARY.md)
-- [Spec del refactor académico](docs/specs/refactor-academico.md)
-- [Tickets (T-001 … T-007)](docs/tickets/)
+Los repos originales siguen públicos como archivo histórico:
+[`dozelix/POO-E2`](https://github.com/dozelix/POO-E2),
+[`dozelix/POO-E3`](https://github.com/dozelix/POO-E3) y
+[`dozelix/POO-E4`](https://github.com/dozelix/POO-E4).
+Este repo (`dozelix/POO`) es desde ahora la única dirección del curso.
+
+## Metodología
+
+Ingeniería de software agéntica (spec → tickets → slices → review, sin TDD):
+[`docs/metodologia/metodologia.md`](docs/metodologia/metodologia.md).
