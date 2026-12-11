@@ -37,6 +37,21 @@ class UsuarioRepository(BaseRepository):
                 logger.error("Error al obtener usuario: %s", e)
                 return None
 
+    def actualizar_password_hash(self, usuario_id, nuevo_hash):
+        """Actualiza el hash de un usuario (upgrade PBKDF2 desde el legado)."""
+        with self._db() as (conn, cursor):
+            if conn is None:
+                return False
+            try:
+                cursor.execute(
+                    "UPDATE usuarios SET password_hash = %s WHERE id = %s",
+                    (nuevo_hash, usuario_id),
+                )
+                return cursor.rowcount > 0
+            except mysql.connector.Error as e:
+                logger.error("Error al actualizar el hash de %s: %s", usuario_id, e)
+                return False
+
     def registrar_nuevo_usuario(self, usuario: Usuario):
         """Inserta un nuevo usuario en la base de datos."""
         with self._db() as (conn, cursor):

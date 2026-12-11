@@ -33,6 +33,53 @@ def test_usuario_hash_y_verificacion():
     assert Usuario.verify_password(hashed, "otra-clave") is False
 
 
+def test_usuario_hash_pbkdf2_con_sal():
+    import hashlib
+
+    h1 = Usuario.hash_password("secreto123")
+    h2 = Usuario.hash_password("secreto123")
+    assert h1.startswith("pbkdf2_sha256$600000$")
+    assert h1 != h2  # sal distinta por hash
+    assert Usuario.verify_password(h1, "secreto123") is True
+    assert Usuario.verify_password(h2, "secreto123") is True
+    assert Usuario.es_hash_legado(h1) is False
+
+    legado = hashlib.sha256("secreto123".encode("utf-8")).hexdigest()
+    assert Usuario.es_hash_legado(legado) is True
+    assert Usuario.verify_password(legado, "secreto123") is True
+    assert Usuario.verify_password(legado, "otra-clave") is False
+    assert Usuario.verify_password("hash-malformado$$", "x") is False
+
+
+def test_login_con_hash_legado_lo_actualiza():
+    import hashlib
+
+    from servicio_negocio.usuario_service import UsuarioService
+
+    class FakeRepo:
+        def __init__(self, usuario):
+            self.usuario = usuario
+            self.hash_persistido = None
+
+        def obtener_usuario_por_username(self, username):
+            return self.usuario
+
+        def actualizar_password_hash(self, usuario_id, nuevo_hash):
+            self.hash_persistido = nuevo_hash
+            return True
+
+    legado = hashlib.sha256("secreto123".encode("utf-8")).hexdigest()
+    usuario = Usuario(username="ana@algo.cl", password=legado, id=9)
+    repo = FakeRepo(usuario)
+
+    encontrado, _mensaje = UsuarioService(repo).autenticar_usuario("ana@algo.cl", "secreto123")
+
+    assert encontrado is usuario
+    assert repo.hash_persistido is not None
+    assert repo.hash_persistido.startswith("pbkdf2_sha256$")
+    assert usuario.password == repo.hash_persistido
+
+
 class FakeReservasRepo:
     def __init__(self):
         self.recibida = None

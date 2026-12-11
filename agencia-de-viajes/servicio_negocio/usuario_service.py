@@ -1,7 +1,11 @@
 # servicio_negocio/usuario_service.py
+import logging
+import re # Para las validaciones de negocio (ej. email)
+
 from persistencia.usuarios_repo import UsuarioRepository
 from modelos.usuario import Usuario
-import re # Para las validaciones de negocio (ej. email)
+
+logger = logging.getLogger(__name__)
 
 class UsuarioService:
     def __init__(self, repo: UsuarioRepository):
@@ -21,6 +25,17 @@ class UsuarioService:
             
         # El servicio usa el Modelo para verificar la lógica intrínseca (hashing)
         if Usuario.verify_password(usuario_db.password, password_plana):
+            # Upgrade transparente: un hash legado (SHA-256 sin sal) se
+            # rehashea a PBKDF2 en el primer login. Best-effort: si falla
+            # la persistencia, el login igual entra y se reintenta despues.
+            if Usuario.es_hash_legado(usuario_db.password):
+                nuevo_hash = Usuario.hash_password(password_plana)
+                if self.repo.actualizar_password_hash(usuario_db.id, nuevo_hash):
+                    usuario_db.password = nuevo_hash
+                else:
+                    logger.warning(
+                        "No se pudo actualizar el hash legado del usuario %s", usuario_db.id
+                    )
             return usuario_db, "Autenticación exitosa."
         else:
             return None, "Contraseña incorrecta."
